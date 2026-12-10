@@ -58,7 +58,8 @@ describe('ZenMux real composition', () => {
     expect(patch).toContain("name: '@zenmux/dsh-plugins'")
     expect(patch).toContain("id: llm-pi-ai")
     expect(patch).toContain("apiKeyEnv: ZENMUX_OAUTH_ACCESS_TOKEN")
-    expect(patch).toContain("'https://zenmux.ai/api/v1'")
+    expect(patch).toContain('baseURL: https://zenmux.ai/api/anthropic')
+    expect(patch).toContain('baseURL: https://zenmux.ai/api/v1')
     expect(patch).toContain('api: anthropic-messages')
     expect(patch).toContain('zenmux-models:')
     expect(patch).toContain('displayName: ZenMux · OpenAI')
@@ -84,6 +85,22 @@ describe('ZenMux real composition', () => {
     expect(patch).toContain('reasoningEfforts:')
     expect(patch).not.toContain('zenmux.dev')
     expect(patch).not.toContain('proxyUrl')
+  })
+
+  it('keeps the provider endpoints write-safe for DSH settings', async () => {
+    // Regression for ZenMux/dsh-plugins#1: DSH re-validates the raw `llm-pi-ai`
+    // config on every settings write, so an unevaluated `!!js` node in the
+    // string-typed `baseURL` field fails the write with
+    // "$.providers.zenmux.baseURL expected string but got [object Object]".
+    // Both endpoints must therefore stay plain strings.
+    const patch = await readFile(fileURLToPath(new URL('../cordis.patch.yml', import.meta.url)), 'utf8')
+    const row = patch.slice(patch.indexOf('- id: llm-pi-ai'), patch.indexOf('- insert:'))
+    // Comments may name the tag; only real config rows matter.
+    const config = row.split('\n').filter(line => !line.trimStart().startsWith('#')).join('\n')
+    expect(config).not.toContain('!!js')
+    expect(config).toContain('baseURL: https://zenmux.ai/api/anthropic')
+    expect(config).toContain('baseURL: https://zenmux.ai/api/v1')
+    expect(config.match(/^ {8}baseURL: /gm)).toHaveLength(2)
   })
 
   it('boots through Loader + Include and publishes the human command', async () => {

@@ -39,6 +39,12 @@ Open the model selector and search by model name or ID.
 
 The first eligible Anthropic request can create a prompt cache. Later requests with the same prefix can report cache reads.
 
+### Custom endpoint
+
+The two provider endpoints are plain configuration values: `https://zenmux.ai/api/anthropic` for the Anthropic route and `https://zenmux.ai/api/v1` for Chat Completions. To send ZenMux traffic through a proxy or gateway, change **Base URL** for the provider in **Settings → Models**; DSH saves it in the profile patch.
+
+`ZENMUX_ANTHROPIC_BASE_URL` and `ZENMUX_API_BASE_URL` no longer change these endpoints: DSH re-validates the whole provider config on every settings write, so the bundle cannot keep environment expressions there. The variables now only affect where `/zenmux models refresh` reads the catalog.
+
 ## Update
 
 Quit the running DSH process, update the plugin, then restart DSH:
