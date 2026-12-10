@@ -7,11 +7,14 @@
   name: '@deepseek-ai/dsh-llm-pi-ai'
   config:
     providers:
+      # Plain string endpoints on purpose: DSH's settings layer re-validates this
+      # config on every write-back, and an unevaluated `!!js` node in a
+      # string-typed field fails that validation ("expected string but got
+      # [object Object]"), which breaks `/zenmux models refresh` and the Models
+      # page. Change an endpoint in Settings → Models instead.
       zenmux:
         displayName: ZenMux · Anthropic
-        baseURL: !!js >-
-          process.env.ZENMUX_ANTHROPIC_BASE_URL ??
-          `${new URL(process.env.ZENMUX_API_BASE_URL ?? 'https://zenmux.ai/api/v1').origin}/api/anthropic`
+        baseURL: https://zenmux.ai/api/anthropic
         api: anthropic-messages
         apiKeyEnv: ZENMUX_OAUTH_ACCESS_TOKEN
         cacheRetention: short
@@ -1407,8 +1410,7 @@
           # zenmux-anthropic-model-catalog:end
       zenmux-models:
         displayName: ZenMux · OpenAI
-        baseURL: !!js >-
-          process.env.ZENMUX_API_BASE_URL ?? 'https://zenmux.ai/api/v1'
+        baseURL: https://zenmux.ai/api/v1
         api: openai-completions
         apiKeyEnv: ZENMUX_OAUTH_ACCESS_TOKEN
         defaultContextWindow: 262144

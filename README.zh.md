@@ -39,6 +39,12 @@ dsh web
 
 首次满足条件的 Anthropic 请求可能产生 cache creation；后续具有相同前缀的请求才会产生 cache read。
 
+### 自定义端点
+
+两个 provider 端点都是普通配置值：Anthropic 路由使用 `https://zenmux.ai/api/anthropic`，Chat Completions 使用 `https://zenmux.ai/api/v1`。如需通过代理或网关访问 ZenMux，请在 **设置 → 模型** 中修改对应 provider 的 **Base URL**，DSH 会将其保存到 profile patch。
+
+`ZENMUX_ANTHROPIC_BASE_URL` 和 `ZENMUX_API_BASE_URL` 不再改变这两个端点：DSH 会在每次写入设置时重新校验整份 provider 配置，因此随包配置无法保留环境变量表达式。这两个变量现在只影响 `/zenmux models refresh` 读取模型目录的位置。
+
 ## 更新
 
 退出正在运行的 DSH，更新插件后重新启动：
