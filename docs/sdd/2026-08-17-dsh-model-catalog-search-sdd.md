@@ -2,15 +2,14 @@
 
 ## Background / Problem
 
-The ZenMux DSH bundle originally exposed only two manually declared DeepSeek models through an Anthropic Messages route. Expanding the provider to the full ZenMux catalog makes DSH's unfiltered composer menu impractical, while replacing the existing route would silently change the wire protocol of already-selected sessions.
+The ZenMux DSH bundle originally exposed only two manually declared DeepSeek models through an Anthropic Messages route. DSH 0.3 provides native model search and dedicated provider rows. Existing sessions still need stable provider IDs.
 
 ## Goals
 
 - Bundle every text model returned by ZenMux `GET /api/v1/models` at release time.
 - Route every model advertised by `/api/anthropic/v1/models` through Anthropic Messages with prompt-cache controls.
 - Put only the remaining OpenAI-only text models on the OpenAI-compatible route, with no duplicate IDs between groups.
-- Add a searchable DSH composer model selector without modifying upstream DSH packages.
-- Search case-insensitively across provider name/id and model name/id/description.
+- Use DSH’s built-in model selector and search.
 - Keep catalog generation deterministic, reviewable, and testable.
 
 ## Non-goals
@@ -25,7 +24,6 @@ The ZenMux DSH bundle originally exposed only two manually declared DeepSeek mod
 - `cordis.patch.yml`: contains generated, disjoint Anthropic and OpenAI catalogs.
 - `scripts/sync-zenmux-models.mjs`: validates both listing endpoints, maps metadata, partitions by protocol, and replaces both marked generated blocks.
 - `src/model-search.ts`: pure provider/model filtering.
-- `src/model-search-client.tsx`: searchable composer selector registered at a lower single-slot priority than DSH's built-in selector.
 - `src/client.ts` and `package.json`: client service/dependency wiring.
 - `tests/model-catalog.spec.ts`, `tests/model-search.spec.ts`, and `tests/loader-composition.spec.ts`: generation, matching, and bundle coverage.
 
@@ -46,8 +44,7 @@ The `zenmux` route keeps the `ZenMux · Anthropic` display name, `anthropic-mess
 1. Before release, `pnpm sync:models` fetches the OpenAI and Anthropic model listings.
 2. The generator validates both `data` arrays, selects text-output entries, assigns shared IDs to Anthropic, and assigns only the remainder to OpenAI.
 3. DSH Loader merges both generated routes into the pi-ai adapter. Anthropic requests receive native prompt caching and thinking budgets; OpenAI-only models use Chat Completions.
-4. In DSH Web, the ZenMux client waits for the upstream `modelDirectories` service, then registers a priority `-10` occupant for the single `conversation.input.model` slot. Lower priority wins DSH slot shadowing, so the searchable component replaces the visual occupant while reusing the same per-session directory and `selectModel` action.
-5. Search filtering is browser-local and never changes Host catalog state or sends a request.
+4. The bundle inserts two `@deepseek-ai/dsh-llm-pi-ai/provider` rows. DSH exposes their models once credentials resolve. Its native selector owns search and selection. The 0.1 client replacement for `conversation.input.model` has been removed.
 
 ## Edge Cases
 
@@ -56,7 +53,7 @@ The `zenmux` route keeps the `ZenMux · Anthropic` display name, `anthropic-mess
 - Embedding, image, and transcription entries are excluded even though the general OpenAI-compatible listing may advertise them.
 - Addressed subagent sessions remain unavailable for model selection, matching upstream DSH behavior.
 - Selection failures retain the previous selection and surface the directory error.
-- Clearing or closing the selector resets the query; provider matches retain the provider's whole model group.
+- A profile without credentials can show an empty model list until login.
 
 ## Validation Plan
 
@@ -67,7 +64,7 @@ The `zenmux` route keeps the `ZenMux · Anthropic` display name, `anthropic-mess
 
 ## Rollout / Backward Compatibility
 
-The provider IDs and OAuth credential reference remain unchanged. Models previously selected from `zenmux-models` may need one explicit reselection when their catalog row moves to `zenmux`; DSH intentionally does not rewrite persisted provider IDs. The built-in selector remains a fallback if the ZenMux client unloads. Runtime startup remains deterministic and does not depend on listing availability.
+The provider IDs and OAuth credential reference remain unchanged. Models previously selected from `zenmux-models` may need one explicit reselection when their catalog row moves to `zenmux`; DSH intentionally does not rewrite persisted provider IDs. The DSH selector also works when the ZenMux command card is absent. Runtime startup remains deterministic and does not depend on listing availability.
 
 ## Open Questions
 

@@ -3,11 +3,11 @@
 # Anthropic Messages route uses DSH/pi-ai's native prompt-cache and thinking
 # controls. No listener or provider request starts until the user logs in or
 # selects ZenMux.
-- id: llm-pi-ai
-  name: '@deepseek-ai/dsh-llm-pi-ai'
-  config:
-    providers:
-      zenmux:
+- insert:
+    - id: zenmux-anthropic
+      name: '@deepseek-ai/dsh-llm-pi-ai/provider'
+      config:
+        provider: zenmux
         displayName: ZenMux · Anthropic
         baseURL: !!js >-
           process.env.ZENMUX_ANTHROPIC_BASE_URL ??
@@ -1405,7 +1405,10 @@
               medium: medium
               high: high
           # zenmux-anthropic-model-catalog:end
-      zenmux-models:
+    - id: zenmux-openai
+      name: '@deepseek-ai/dsh-llm-pi-ai/provider'
+      config:
+        provider: zenmux-models
         displayName: ZenMux · OpenAI
         baseURL: !!js >-
           process.env.ZENMUX_API_BASE_URL ?? 'https://zenmux.ai/api/v1'
@@ -1613,6 +1616,5 @@
               - text
               - image
           # zenmux-openai-model-catalog:end
-- insert:
     - id: zenmux
       name: '@zenmux/dsh-plugins'

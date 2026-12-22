@@ -14,7 +14,8 @@ const ZENMUX_AI_ORIGIN = 'ZenMux OAuth origin: https://zenmux.ai'
 describe('ZenMux DSH Web client', () => {
   it('keeps the JSX runtime external so the browser bundle does not require process', async () => {
     const bundle = await readFile(fileURLToPath(new URL('../lib/client.js', import.meta.url)), 'utf8')
-    expect(bundle).toContain('require("react/jsx-runtime")')
+    expect(bundle).toContain('require("react")')
+    expect(bundle).not.toContain('require("react/jsx-runtime")')
     expect(bundle).not.toMatch(/\bprocess(?:\.env)?\b/u)
   })
 

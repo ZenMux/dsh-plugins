@@ -55,8 +55,10 @@ The host command includes its validated OAuth origin beside the authorization UR
 
 Run unit, loader-composition, package, and browser tests locally. Install the packed artifact into a local DSH Web profile, restart DSH, confirm the client bundle appears in `window.__DSH_BOOT__`, execute `/zenmux login`, and verify a ZenMux authorization tab plus the manual-link fallback before committing or publishing.
 
-Release the two-model provider update as `0.1.4` only after the packed local artifact exposes both models and completes a real Anthropic Messages request through each one with a selectable reasoning level. Any alternate inference host used for local reachability testing belongs only in the local profile overlay and must not enter the package bundle or documentation.
-
 ## Compatibility and open questions
 
-Headless DSH continues to load only the host half. DSH Web `0.1.0-rc.6` supplies the declared client dependencies. The provider route uses the OAuth mirror's default credential reference; deployments that change `accessTokenRef` must apply the same reference to `llm-pi-ai.providers.zenmux.apiKeyEnv`. DSH/pi-ai supports `cacheRetention` natively, but its current automatic catalog discovery excludes `anthropic-messages`; model-list edits therefore remain manual in Settings.
+Plugin 0.3.0 targets DSH `^0.3.0-rc.4`. Earlier 0.2.x installations should pin plugin 0.2.2. The host checks `engines.dsh` before loading. The old invariant service and companion export were retired upstream. Web uses the host's React 19, session controller, chat, renderer and commands modules, and registers only the ZenMux command card. Headless installations retain the command without a browser component.
+
+The status route uses DSH's default peer authentication. Tests cover both a server without an authorizer and an authorized request. `tests/command-agent.ts` mounts in-memory session data with the split session store and projection services so Loader and OAuth tests dispatch commands with the 0.3 attachments argument.
+
+The two provider rows use the same OAuth mirror. Custom `accessTokenRef` values must also be configured as each row's `apiKeyEnv`. No credential migration is required.

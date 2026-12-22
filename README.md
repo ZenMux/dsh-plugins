@@ -10,13 +10,32 @@ Use ZenMux models in DeepSeek Harness (DSH) without copying an API key. Sign in 
 - 150 searchable text models in the current bundled catalog.
 - 126 models routed through Anthropic Messages with prompt-cache controls.
 - 24 OpenAI-only models routed through Chat Completions.
-- Every ZenMux inference request carries the current DSH session in `x-zenmux-session-id`.
+- ZenMux inference requests carry `x-zenmux-session-id` when DSH supplies a session ID.
 - `/zenmux login`, `/zenmux status`, `/zenmux logout`, and `/zenmux models refresh` commands.
 
 ## Install
 
+Check `dsh --version` or the Desktop app version before installing.
+
+| DeepSeek Harness | ZenMux plugin |
+| --- | --- |
+| 0.3.0-rc.4 and later 0.3.x releases | `@zenmux/dsh-plugins@0.3.0` |
+| 0.2.x from 0.2.0-rc.2 | `@zenmux/dsh-plugins@0.2.2` |
+
+DSH 0.3 registers two provider rows, `zenmux-anthropic` and `zenmux-openai`. If you previously customized the ZenMux entries under `llm-pi-ai.providers`, review the corresponding cards in **Settings → Models** after upgrading. The new rows take precedence over those older entries. The provider IDs and OAuth credential references stay the same.
+
+The examples below target DSH 0.3. The CLI requires Node.js 24.22.3 or newer in the 24.x line, or 26.13.1 and above.
+
+In Desktop, open **Plugins → Add plugin → Install third-party plugin** and enter:
+
+```text
+@zenmux/dsh-plugins@latest
+```
+
+For the Web profile, fully stop the running DSH process and install from the command line:
+
 ```sh
-dsh plugin --profile web update @zenmux/dsh-plugins --latest
+dsh plugin --profile web add @zenmux/dsh-plugins@latest
 dsh web
 ```
 
@@ -32,7 +51,7 @@ Approve the ZenMux authorization page and return to DSH. Check the connection wi
 
 ## Choose a model
 
-Open the model selector and search by model name or ID.
+After signing in, open the DSH model selector and search by model name or ID.
 
 - **ZenMux · Anthropic**: cache-capable models using Anthropic Messages. Claude Fable 5 belongs here.
 - **ZenMux · OpenAI**: the remaining OpenAI-only models.
@@ -54,7 +73,7 @@ Confirm the installed version with:
 dsh plugin --profile web list --depth 0
 ```
 
-Refresh the ZenMux model catalog (the command updates the settings file; restart DSH afterward):
+To refresh the ZenMux model catalog in the active DSH profile, run
 
 ```text
 /zenmux models refresh
@@ -66,7 +85,7 @@ The command fetches both ZenMux OpenAI and Anthropic listings and preserves OAut
 
 ### The latest plugin still shows only a few models
 
-An older manual model list is overriding the bundled catalog. In `~/.dsh/settings.yaml`, remove only the `models:` arrays under `llm-pi-ai.providers.zenmux` and `llm-pi-ai.providers.zenmux-models`, then restart DSH. Keep credential references and unrelated providers.
+Check `/zenmux status` first. DSH can hide models until a credential is available. An older model list in `$DSH_HOME/profiles/<profile>/cordis.patch.yml` can override the bundled catalog. Try `/zenmux models refresh` before editing any provider settings.
 
 ### `API key is invalid` or `AUTH`
 

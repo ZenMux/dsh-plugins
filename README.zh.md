@@ -10,13 +10,32 @@
 - 当前随包目录包含 150 个可搜索的文本模型。
 - 126 个模型通过 Anthropic Messages 调用，并启用提示词缓存控制。
 - 24 个仅支持 OpenAI 的模型通过 Chat Completions 调用。
-- 每次 ZenMux 推理请求都会通过 `x-zenmux-session-id` 携带当前 DSH 会话 ID。
+- DSH 提供会话 ID 时，ZenMux 推理请求通过 `x-zenmux-session-id` 携带该 ID。
 - 提供 `/zenmux login`、`/zenmux status`、`/zenmux logout`、`/zenmux models refresh` 命令。
 
 ## 安装
 
+安装前请运行 `dsh --version` 或查看桌面应用的版本。
+
+| DeepSeek Harness | ZenMux 插件 |
+| --- | --- |
+| 0.3.0-rc.4 及后续 0.3.x 版本 | `@zenmux/dsh-plugins@0.3.0` |
+| 0.2.0-rc.2 起的 0.2.x 版本 | `@zenmux/dsh-plugins@0.2.2` |
+
+DSH 0.3 将两组模型分别注册为 `zenmux-anthropic` 和 `zenmux-openai`。若之前自定义过 `llm-pi-ai.providers` 下的 ZenMux 配置，升级后请在「设置 → 模型」核对这两组配置。新配置优先于旧条目，供应商 ID 和 OAuth 凭据引用保持不变。
+
+下方示例适用于 DSH 0.3。命令行版需要 Node.js 24.22.3 及以上的 24.x 版本，或 26.13.1 及以上版本。
+
+在 Desktop 中打开**插件 → 添加插件 → 安装第三方插件**，填写：
+
+```text
+@zenmux/dsh-plugins@latest
+```
+
+使用 Web profile 时，先完全退出正在运行的 DSH，再通过命令行安装：
+
 ```sh
-dsh plugin --profile web update @zenmux/dsh-plugins --latest
+dsh plugin --profile web add @zenmux/dsh-plugins@latest
 dsh web
 ```
 
@@ -32,7 +51,7 @@ dsh web
 
 ## 选择模型
 
-打开模型选择器，可按模型名称或 ID 搜索。
+登录后打开 DSH 模型选择器，可按模型名称或 ID 搜索。
 
 - **ZenMux · Anthropic**：通过 Anthropic Messages 调用并支持提示词缓存；Claude Fable 5 位于这个分组。
 - **ZenMux · OpenAI**：其余仅支持 OpenAI 的模型。
@@ -54,7 +73,7 @@ dsh web
 dsh plugin --profile web list --depth 0
 ```
 
-刷新 ZenMux 模型目录（会写入设置文件，随后重启 DSH）：
+在当前 DSH 配置中刷新 ZenMux 模型目录
 
 ```text
 /zenmux models refresh
@@ -66,7 +85,7 @@ dsh plugin --profile web list --depth 0
 
 ### 已是最新版，但仍只有几个模型
 
-旧的手工模型配置覆盖了插件目录。在 `~/.dsh/settings.yaml` 中，只删除 `llm-pi-ai.providers.zenmux` 和 `llm-pi-ai.providers.zenmux-models` 下的 `models:` 数组，然后重启 DSH。不要删除凭据引用或其他 provider。
+先用 `/zenmux status` 确认登录状态。没有可用凭据时，DSH 可能隐藏模型。若 `$DSH_HOME/profiles/<profile>/cordis.patch.yml` 中的旧列表覆盖了随包目录，可执行 `/zenmux models refresh` 刷新。
 
 ### 出现 `API key is invalid` 或 `AUTH`
 

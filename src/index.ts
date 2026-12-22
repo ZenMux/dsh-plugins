@@ -503,13 +503,14 @@ class ZenMuxOAuthController {
     if (partition.anthropicModels.length === 0 || partition.openaiOnlyModels.length === 0) {
       throw new Error('ZenMux model listing returned no usable models; keeping the existing configuration.')
     }
-    await settings.update('llm-pi-ai', {
-      providers: {
-        zenmux: { models: partition.anthropicModels },
-        'zenmux-models': { models: partition.openaiOnlyModels },
-      },
-    })
-    return `ZenMux models refreshed: ${partition.anthropicModels.length} Anthropic + ${partition.openaiOnlyModels.length} OpenAI-only. Restart DSH to apply.`
+    // DSH 0.3 owns one live settings entry per provider row.
+    await settings.update('zenmux-anthropic', { models: partition.anthropicModels })
+    try {
+      await settings.update('zenmux-openai', { models: partition.openaiOnlyModels })
+    } catch {
+      throw new Error('ZenMux Anthropic models refreshed, but the OpenAI update failed. Run /zenmux models refresh again.')
+    }
+    return `ZenMux models refreshed: ${partition.anthropicModels.length} Anthropic + ${partition.openaiOnlyModels.length} OpenAI-only.`
   }
 
   /** Stop admission, close the loopback listener, abort I/O, and await token mutations. */

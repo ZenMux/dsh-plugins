@@ -6,12 +6,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
 import Include from '@deepseek-ai/cordis-plugin-include'
-import AgentRegistry, { Inbox } from '@deepseek-ai/dsh-agent'
-import type { Agent, AgentStatus } from '@deepseek-ai/dsh-agent'
-import CommandRuntime from '@deepseek-ai/dsh-commands'
-import LocalCredentialProvider from '@deepseek-ai/dsh-credentials-local'
-import SessionStore, { SessionId } from '@deepseek-ai/dsh-session'
-import * as zenmuxOAuth from '@zenmux/dsh-plugins'
+import type {} from '@deepseek-ai/dsh-commands'
+import { CommandSessionData, registerCommandAgent } from './command-agent.js'
 
 let root: string | undefined
 let context: Context | undefined
@@ -22,28 +18,6 @@ afterEach(async () => {
   if (root !== undefined) await rm(root, { recursive: true, force: true })
   root = undefined
 })
-
-/** Build one agent after the real Loader composition has activated. */
-function stubAgent(ctx: Context): Agent {
-  const session = ctx.sessions.create(SessionId(`zenmux-loader-${Math.random()}`))
-  const inbox = new Inbox(session, { inserted: () => {}, discarded: () => {}, claimed: () => {} })
-  let status: AgentStatus = 'idle'
-  return {
-    id: session.id,
-    options: {},
-    session,
-    inbox,
-    ctx: new Context(),
-    get status() { return status },
-    send: () => {},
-    followup: () => {},
-    steer: () => {},
-    inject: () => {},
-    cancel() { status = 'idle' },
-    runMaintenance: task => task(new AbortController().signal),
-    whenIdle: () => Promise.resolve(),
-  }
-}
 
 describe('ZenMux real composition', () => {
   it('partitions the generated model catalog by protocol without duplicates', async () => {
@@ -56,11 +30,14 @@ describe('ZenMux real composition', () => {
     expect(manifest.dsh?.bundle?.patch).toBe('./cordis.patch.yml')
     const patch = await readFile(fileURLToPath(new URL('../cordis.patch.yml', import.meta.url)), 'utf8')
     expect(patch).toContain("name: '@zenmux/dsh-plugins'")
-    expect(patch).toContain("id: llm-pi-ai")
+    expect(patch).not.toContain('id: llm-pi-ai')
+    expect(patch.match(/name: '@deepseek-ai\/dsh-llm-pi-ai\/provider'/g)).toHaveLength(2)
+    expect(patch).toContain('id: zenmux-anthropic')
+    expect(patch).toContain('id: zenmux-openai')
     expect(patch).toContain("apiKeyEnv: ZENMUX_OAUTH_ACCESS_TOKEN")
     expect(patch).toContain("'https://zenmux.ai/api/v1'")
     expect(patch).toContain('api: anthropic-messages')
-    expect(patch).toContain('zenmux-models:')
+    expect(patch).toContain('provider: zenmux-models')
     expect(patch).toContain('displayName: ZenMux · OpenAI')
     expect(patch).toContain('api: openai-completions')
     expect(patch).toContain("id: 'google/gemini-3.7-flash'")
@@ -89,47 +66,37 @@ describe('ZenMux real composition', () => {
   it('boots through Loader + Include and publishes the human command', async () => {
     root = await mkdtemp(join(tmpdir(), 'dsh-zenmux-oauth-loader-'))
     const configPath = join(root, 'cordis.yml')
+    // Resolve from the installed packages since the temporary config has no node_modules.
+    const pluginName = (name: string) => `  name: ${JSON.stringify(import.meta.resolve(name))}`
     await writeFile(configPath, [
       '- id: session',
-      "  name: '@deepseek-ai/dsh-session'",
+      pluginName('@deepseek-ai/dsh-session-store'),
+      '- id: session-projection',
+      pluginName('@deepseek-ai/dsh-session-projection'),
       '- id: agent',
-      "  name: '@deepseek-ai/dsh-agent'",
+      pluginName('@deepseek-ai/dsh-agent'),
       '- id: commands',
-      "  name: '@deepseek-ai/dsh-commands'",
+      pluginName('@deepseek-ai/dsh-commands'),
       '- id: credentials',
-      "  name: '@deepseek-ai/dsh-credentials-local'",
+      pluginName('@deepseek-ai/dsh-credentials-local'),
       '  config:',
       `    path: ${JSON.stringify(join(root, '.credentials.yaml'))}`,
       '    watch: false',
       '- id: zenmux',
-      "  name: '@zenmux/dsh-plugins'",
+      pluginName('@zenmux/dsh-plugins'),
       '',
     ].join('\n'))
 
     const ctx = new Context()
     context = ctx
     ctx.baseUrl = pathToFileURL(root).href + '/'
+    await ctx.plugin(CommandSessionData)
     await ctx.plugin(Loader)
     ctx.loader.builtins.include = Include
-    const modules = new Map<string, unknown>([
-      ['@deepseek-ai/dsh-session', SessionStore],
-      ['@deepseek-ai/dsh-agent', AgentRegistry],
-      ['@deepseek-ai/dsh-commands', CommandRuntime],
-      ['@deepseek-ai/dsh-credentials-local', LocalCredentialProvider],
-      ['@zenmux/dsh-plugins', zenmuxOAuth],
-    ])
-    ctx.loader.internal = {
-      version: 'v2',
-      async import(specifier: string) {
-        if (!modules.has(specifier)) throw new Error(`unexpected Loader import: ${specifier}`)
-        return modules.get(specifier)
-      },
-    } as unknown as NonNullable<typeof ctx.loader.internal>
     await ctx.loader.create({ name: 'cordis:include', config: { path: pathToFileURL(configPath).href } })
     await ctx.loader.await()
 
-    const agent = stubAgent(ctx)
-    ctx.agents.register(agent)
+    const agent = await registerCommandAgent(ctx, 'zenmux-loader')
     expect(ctx.commands.list(agent)).toContainEqual({
       name: 'zenmux',
       description: 'sign in to ZenMux, refresh its model catalog, or view authentication status',

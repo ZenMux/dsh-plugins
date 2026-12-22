@@ -4,14 +4,17 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
-import AgentRegistry, { Inbox } from '@deepseek-ai/dsh-agent'
-import type { Agent, AgentStatus } from '@deepseek-ai/dsh-agent'
+import AgentRegistry from '@deepseek-ai/dsh-agent'
+import type { Agent } from '@deepseek-ai/dsh-agent'
+import { brandString, type Branded } from '@deepseek-ai/dsh-brand'
 import CommandRuntime from '@deepseek-ai/dsh-commands'
 import { credentialRef } from '@deepseek-ai/dsh-credentials'
 import LocalCredentialProvider from '@deepseek-ai/dsh-credentials-local'
 import WebServer from '@deepseek-ai/dsh-host-webserver'
-import SessionStore, { SessionId } from '@deepseek-ai/dsh-session'
+import SessionProjectionRegistry from '@deepseek-ai/dsh-session-projection'
+import SessionStore from '@deepseek-ai/dsh-session-store'
 import * as zenmuxOAuth from '@zenmux/dsh-plugins'
+import { CommandSessionData, registerCommandAgent } from './command-agent.js'
 import { BROWSER_AUTO_OPEN_DISABLED_LINE } from '../src/shared.ts'
 
 const ACCESS_REF = credentialRef('DSH_TEST_ZENMUX_OAUTH_ACCESS')
@@ -43,28 +46,6 @@ afterEach(async () => {
   root = undefined
 })
 
-/** Build one live idle agent accepted by command dispatch. */
-function stubAgent(ctx: Context, id: string): Agent {
-  const session = ctx.sessions.create(SessionId(id))
-  const inbox = new Inbox(session, { inserted: () => {}, discarded: () => {}, claimed: () => {} })
-  let status: AgentStatus = 'idle'
-  return {
-    id: session.id,
-    options: {},
-    session,
-    inbox,
-    ctx: new Context(),
-    get status() { return status },
-    send: () => {},
-    followup: () => {},
-    steer: () => {},
-    inject: () => {},
-    cancel() { status = 'idle' },
-    runMaintenance: task => task(new AbortController().signal),
-    whenIdle: () => Promise.resolve(),
-  }
-}
-
 interface Harness {
   readonly ctx: Context
   readonly agent: Agent
@@ -80,12 +61,15 @@ async function harness(
   root = await mkdtemp(join(tmpdir(), 'dsh-zenmux-oauth-'))
   const ctx = new Context()
   context = ctx
+  await ctx.plugin(CommandSessionData)
   await ctx.plugin(SessionStore)
+  await ctx.plugin(SessionProjectionRegistry)
   await ctx.plugin(AgentRegistry)
   await ctx.plugin(CommandRuntime)
   await ctx.plugin(LocalCredentialProvider, { path: join(root, '.credentials.yaml'), watch: false })
   await beforeOAuth?.(ctx)
   const plugin = await ctx.plugin(zenmuxOAuth, {
+    ...zenmuxOAuth.Config(),
     clientId: 'zpc_TpZNdEix0d_c_bFrBrUzwXOp',
     scopes: ['inference:invoke', 'offline_access'],
     callbackPort: 0,
@@ -97,8 +81,7 @@ async function harness(
     refreshSkewMs: 1_000,
     ...overrides,
   })
-  const agent = stubAgent(ctx, `zenmux-oauth-${Math.random()}`)
-  ctx.agents.register(agent)
+  const agent = await registerCommandAgent(ctx, 'zenmux-oauth')
   return { ctx, agent, plugin }
 }
 
@@ -107,6 +90,7 @@ async function run(test: Harness, input = ''): Promise<{ kind: string; text?: st
   const result = await test.ctx.commands.execute(
     test.agent,
     `/zenmux${input}`,
+    [],
     new AbortController().signal,
   )
   if (result === undefined) throw new Error('zenmux command was not registered')
@@ -207,13 +191,20 @@ describe('ZenMux plugin registration', () => {
 
     await expect(run(test, ' models refresh')).resolves.toEqual({
       kind: 'success',
-      text: 'ZenMux models refreshed: 1 Anthropic + 1 OpenAI-only. Restart DSH to apply.',
+      text: 'ZenMux models refreshed: 1 Anthropic + 1 OpenAI-only.',
     })
-    expect(update).toHaveBeenCalledWith('llm-pi-ai', {
-      providers: {
-        zenmux: { models: [expect.objectContaining({ id: 'anthropic/model' })] },
-        'zenmux-models': { models: [expect.objectContaining({ id: 'openai/model' })] },
-      },
+    expect(update).toHaveBeenCalledTimes(2)
+    expect(update).toHaveBeenNthCalledWith(1, 'zenmux-anthropic', {
+      models: [expect.objectContaining({ id: 'anthropic/model' })],
+    })
+    expect(update).toHaveBeenNthCalledWith(2, 'zenmux-openai', {
+      models: [expect.objectContaining({ id: 'openai/model' })],
+    })
+
+    update.mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('write failed'))
+    await expect(run(test, ' models refresh')).resolves.toMatchObject({
+      kind: 'error',
+      text: expect.stringContaining('Anthropic models refreshed, but the OpenAI update failed'),
     })
   })
 
@@ -323,7 +314,21 @@ describe('/zenmux OAuth PKCE lifecycle', () => {
     const status = await run(test, ' status')
     expect(status.kind).toBe('success')
     expect(status.text).toContain('is connected')
-    const browserStatus = await callback(`http://127.0.0.1:${test.ctx.webServer.port}/zenmux/oauth/status`)
+    const statusUrl = `${test.ctx.webServer.getOrigin()}/zenmux/oauth/status`
+    // The status route requires a DSH peer. A bare WebServer has no auth provider.
+    await expect(callback(statusUrl)).resolves.toMatchObject({ status: 503 })
+    test.ctx.on('webserver/authorize', () => ({
+      kind: 'allow',
+      peer: {
+        id: brandString<Branded<'PeerId'>>('test-owner'),
+        ctx: test.ctx,
+        principal: { kind: 'owner' },
+        signal: new AbortController().signal,
+        interactions: 'none',
+        async dispose() {},
+      },
+    }))
+    const browserStatus = await callback(statusUrl)
     expect(browserStatus.status).toBe(200)
     expect(JSON.parse(browserStatus.body)).toMatchObject({
       connected: true,
