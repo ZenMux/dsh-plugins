@@ -1,0 +1,33 @@
+tests/zenmux-oauth.spec.ts
+  s_44b0c8b3f00b45::t_73c9d6a07bad9e 241-248,255,258-259,262-269,306-307,310
+docs/sdd/2026-08-14-dsh-web-oauth-flow-sdd.md
+  s_44b0c8b3f00b45::t_c37232ce6f54c2 40-41,54
+  s_44b0c8b3f00b45::t_7dd3294434e81c 55
+lib/index.js
+  s_44b0c8b3f00b45::t_44c215b39fa126 258-260,264,519
+src/index.ts
+  s_44b0c8b3f00b45::t_c37232ce6f54c2 374-376,380,641
+lib/index.js.map
+  s_44b0c8b3f00b45::t_c465d2eb28d1e6 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "413a97a6a2701118d9622eb6e91e6fc2ef23c60d",
+  "prompts": {},
+  "sessions": {
+    "s_44b0c8b3f00b45": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29c78-ffa9-74a3-a113-07f22cf6c677",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "ilimei <hugehardzhang@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_44c215b39fa126": 1,
+    "t_73c9d6a07bad9e": 1,
+    "t_c37232ce6f54c2": 1
+  }
+}
