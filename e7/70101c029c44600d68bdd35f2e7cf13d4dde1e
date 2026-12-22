@@ -1,0 +1,143 @@
+tests/client.spec.ts
+  s_44b0c8b3f00b45::t_927c89dc21f1f1 3,5,24,29,32,34-35,37-38,40-41,46,48,51-54,84-86
+  s_44b0c8b3f00b45::t_a622b8891a7966 6,28,30-31,33,36,49-50,55-83
+  s_44b0c8b3f00b45::t_fce9bd6b2b8104 8,13-14,39,42-45,47
+  s_44b0c8b3f00b45::t_70bbb53e88e27d 87-88
+README.md
+  s_44b0c8b3f00b45::t_12547d93d45ef5 22,34,40,54,56,58-59,74,104
+  s_44b0c8b3f00b45::t_d0a083be096747 55,57
+src/network-options.ts
+  s_44b0c8b3f00b45::t_b3afa7f0a33cc4 1-32
+lib/index.d.ts
+  s_44b0c8b3f00b45::t_d0a083be096747 10-11,17,41
+  s_44b0c8b3f00b45::t_66d5c49f79a272 43,50-51
+lib/client.js
+  s_44b0c8b3f00b45::t_d0a083be096747 31-510,513,515
+  s_44b0c8b3f00b45::t_41f61f34e8af1c 28-29,511-512,514,528-533,664
+lib/network-settings.d.ts
+  s_44b0c8b3f00b45::t_d0a083be096747 3-71
+  s_44b0c8b3f00b45::t_5c46ce1f818f13 1-2,72-76
+lib/session-header.js
+  s_44b0c8b3f00b45::t_d0a083be096747 37,41-42,44-47,51,53
+  s_44b0c8b3f00b45::t_0c0b09d0d5abed 4-5,9,19,54-56
+src/terminal-url.ts
+  s_44b0c8b3f00b45::t_60acce0369a99a 8-84
+  s_44b0c8b3f00b45::t_6c1e7cc5566275 90
+  s_44b0c8b3f00b45::t_4df5ef7d0de754 1-7,85-89
+lib/network-options.js
+  s_44b0c8b3f00b45::t_d0a083be096747 1-28
+src/session-header.ts
+  s_44b0c8b3f00b45::t_9fe20edf53b36e 11-14,16-17,20,24,32,53,56-60,66,68-69
+  s_44b0c8b3f00b45::t_860e6cd1d011b1 5,52,61,67
+lib/index.js
+  s_44b0c8b3f00b45::t_d0a083be096747 17-18,44-47,89,407-408,665,667-668,685-686,724-725,733
+lib/terminal-url.js
+  s_44b0c8b3f00b45::t_d0a083be096747 1-3,13-90
+  s_44b0c8b3f00b45::t_7e359063435d93 4-12
+  s_44b0c8b3f00b45::t_5be8abe6f32e68 91-92
+lib/network-options.d.ts
+  s_44b0c8b3f00b45::t_d0a083be096747 1-13
+src/network-settings.tsx
+  s_44b0c8b3f00b45::t_3311af7fbf1e42 2-5,7-8,15-16,35-38,43-44,63-68,71-79,94-95,114,119,128,134-135,137-139,143,151,162,230,232-236,238-245,256-258
+  s_44b0c8b3f00b45::t_f45f52b6f39b4f 1,9,11-14,17-34,39-42,45-62,69-70,81-87,89-93,96-113,115-118,120-127,129-133,136,140-142,144-150,152-153,155-161,163-229,231,237,246-255
+  s_44b0c8b3f00b45::t_a622b8891a7966 6,10,88,154
+  s_44b0c8b3f00b45::t_927c89dc21f1f1 80
+README.zh.md
+  s_44b0c8b3f00b45::t_d0a083be096747 55,57
+  s_44b0c8b3f00b45::t_12547d93d45ef5 22,34,40,54,56,58-59,74
+lib/terminal-url.d.ts
+  s_44b0c8b3f00b45::t_d0a083be096747 1-21
+  s_44b0c8b3f00b45::t_88441cc1db9076 22
+package.json
+  s_44b0c8b3f00b45::t_bc4c1de903ba82 79-80
+  s_44b0c8b3f00b45::t_6d595341950196 4,55-57,65,69,89-90,94-95
+docs/sdd/2026-08-14-optional-proxy-configuration-sdd.md
+  s_44b0c8b3f00b45::t_12547d93d45ef5 1,3,5,7,9-12,16,18,20
+tests/session-header.spec.ts
+  s_44b0c8b3f00b45::t_a377e5acc879df 3,112,120
+  s_44b0c8b3f00b45::t_6e87a0608f37db 5,35-41,55,68,74-76,80-81
+  s_44b0c8b3f00b45::t_60acce0369a99a 27-34,42-54,56-67,69-73,77-79,82-89
+docs/sdd/2026-08-14-dsh-web-oauth-flow-sdd.md
+  s_44b0c8b3f00b45::t_12547d93d45ef5 52,54,56
+  s_44b0c8b3f00b45::t_d0a083be096747 53,55,57,62
+  s_44b0c8b3f00b45::t_759fcdfaaf5a6b 63
+src/client.ts
+  s_44b0c8b3f00b45::t_3311af7fbf1e42 10,19-20,193-194
+src/index.ts
+  s_44b0c8b3f00b45::t_6c1e7cc5566275 87,89,147,852
+  s_44b0c8b3f00b45::t_37dcde47491ee1 22-23,61,86,90-93,107-108,175,531-532,794,796-797,814-815,853-854,862
+lib/network-settings.js
+  s_44b0c8b3f00b45::t_d0a083be096747 1-183,186
+  s_44b0c8b3f00b45::t_15378d411946b2 184-185,187
+tests/zenmux-oauth.spec.ts
+  s_44b0c8b3f00b45::t_60acce0369a99a 180-181,204-206
+  s_44b0c8b3f00b45::t_6e87a0608f37db 74-77,179,197,203,255,285,304
+  s_44b0c8b3f00b45::t_72da3cc3cd364f 71,73,243-254,256-284,286-289,318-320
+lib/session-header.d.ts
+  s_44b0c8b3f00b45::t_d0a083be096747 2,11
+tests/terminal-network.spec.ts
+  s_44b0c8b3f00b45::t_ceece1d273e099 1-81
+lib/client.d.ts
+  s_44b0c8b3f00b45::t_0d027af8d03606 5
+lib/client.d.ts.map
+  s_44b0c8b3f00b45::t_1ad7f9e87fb9ca 1
+lib/client.js.map
+  s_44b0c8b3f00b45::t_b5f81477202bd2 1
+lib/index.d.ts.map
+  s_44b0c8b3f00b45::t_0112ddb647ac65 1
+lib/index.js.map
+  s_44b0c8b3f00b45::t_4044f60a457cc1 1
+lib/network-options.d.ts.map
+  s_44b0c8b3f00b45::t_fe606d8ee3c41f 1
+lib/network-options.js.map
+  s_44b0c8b3f00b45::t_6bd52b2bfd935d 1
+lib/network-settings.d.ts.map
+  s_44b0c8b3f00b45::t_cf0929c4c7f547 1
+lib/network-settings.js.map
+  s_44b0c8b3f00b45::t_a593c71b1fc7b7 1
+lib/session-header.d.ts.map
+  s_44b0c8b3f00b45::t_e37c6fb11b5d83 1
+lib/session-header.js.map
+  s_44b0c8b3f00b45::t_d9c73c15718d80 1
+lib/terminal-url.d.ts.map
+  s_44b0c8b3f00b45::t_0d8c6d616cb37c 1
+lib/terminal-url.js.map
+  s_44b0c8b3f00b45::t_f8239fff076f9a 1
+pnpm-lock.yaml
+  s_44b0c8b3f00b45::t_6190246ea6986a 20-22,42-47,57-62,294-303,319-328,1541-1544,1875-1883,1897-1905,3010-3011
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "e770101c029c44600d68bdd35f2e7cf13d4dde1e",
+  "prompts": {},
+  "sessions": {
+    "s_44b0c8b3f00b45": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29c78-ffa9-74a3-a113-07f22cf6c677",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "ilimei <hugehardzhang@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_12547d93d45ef5": 27,
+    "t_3311af7fbf1e42": 10,
+    "t_60acce0369a99a": 24,
+    "t_6c1e7cc5566275": 21,
+    "t_6e87a0608f37db": 27,
+    "t_72da3cc3cd364f": 24,
+    "t_7e359063435d93": 24,
+    "t_927c89dc21f1f1": 10,
+    "t_9fe20edf53b36e": 21,
+    "t_a377e5acc879df": 24,
+    "t_a622b8891a7966": 10,
+    "t_b3afa7f0a33cc4": 27,
+    "t_bc4c1de903ba82": 27,
+    "t_ceece1d273e099": 27,
+    "t_d0a083be096747": 27,
+    "t_f45f52b6f39b4f": 10,
+    "t_fce9bd6b2b8104": 10
+  }
+}
