@@ -68,8 +68,13 @@ async function harness(
   await ctx.plugin(CommandRuntime)
   await ctx.plugin(LocalCredentialProvider, { path: join(root, '.credentials.yaml'), watch: false })
   await beforeOAuth?.(ctx)
+  const defaults = zenmuxOAuth.Config()
   const plugin = await ctx.plugin(zenmuxOAuth, {
-    ...zenmuxOAuth.Config(),
+    ...defaults,
+    apiDomain: defaults.apiDomain.get(),
+    proxyMode: defaults.proxyMode.get(),
+    manualProxyUrl: defaults.manualProxyUrl.get(),
+    useSystemCa: defaults.useSystemCa.get(),
     clientId: 'zpc_TpZNdEix0d_c_bFrBrUzwXOp',
     scopes: ['inference:invoke', 'offline_access'],
     callbackPort: 0,
@@ -171,7 +176,9 @@ describe('ZenMux plugin registration', () => {
     })
   })
 
-  it('accepts model catalogs larger than the OAuth response limit', async () => {
+  it.each(['zenmux.ai', 'zenmux.dev', 'relay.example.org:8443'])('loads large catalogs through %s', async apiDomain => {
+    vi.stubEnv('ZENMUX_API_BASE_URL', '')
+    vi.stubEnv('ZENMUX_ANTHROPIC_BASE_URL', '')
     const update = vi.fn(() => Promise.resolve())
     const catalogPadding = 'x'.repeat(70 * 1024)
     vi.stubGlobal('fetch', vi.fn((input: string | URL | Request) => {
@@ -187,12 +194,16 @@ describe('ZenMux plugin registration', () => {
     const test = await harness(async (ctx) => {
       await ctx.credentials.set(ACCESS_REF, 'manual-access')
       ctx.provide('settings', { update })
-    })
+    }, '', { apiDomain })
 
     await expect(run(test, ' models refresh')).resolves.toEqual({
       kind: 'success',
       text: 'ZenMux models refreshed: 1 Anthropic + 1 OpenAI-only.',
     })
+    const origin = `https://${apiDomain}`
+    expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).toEqual([
+      `${origin}/api/v1/models`, `${origin}/api/anthropic/v1/models`,
+    ])
     expect(update).toHaveBeenCalledTimes(2)
     expect(update).toHaveBeenNthCalledWith(1, 'zenmux-anthropic', {
       models: [expect.objectContaining({ id: 'anthropic/model' })],
@@ -229,6 +240,53 @@ describe('ZenMux plugin registration', () => {
 })
 
 describe('/zenmux OAuth PKCE lifecycle', () => {
+  it('keeps authorization and completion on the issuer while routing host requests through zenmux.dev', async () => {
+    const requests = mockOAuth([{
+      access_token: 'alternate-access',
+      refresh_token: 'alternate-refresh',
+      expires_in: 1,
+      token_type: 'Bearer',
+    }, {
+      access_token: 'refreshed-access',
+      refresh_token: 'refreshed-refresh',
+      expires_in: 3600,
+      token_type: 'Bearer',
+    }])
+    const test = await harness(undefined, '', { apiDomain: 'zenmux.dev' })
+    const login = await run(test, ' login')
+    const authorization = loginUrl(login)
+    expect(login.text).toContain('ZenMux OAuth origin: https://zenmux.ai')
+    expect(authorization.origin + authorization.pathname).toBe('https://zenmux.ai/oauth/authorize')
+    const redirect = new URL(authorization.searchParams.get('redirect_uri') ?? '')
+    redirect.searchParams.set('state', authorization.searchParams.get('state') ?? '')
+    redirect.searchParams.set('code', 'alternate-code')
+    const page = await callback(redirect.href)
+    expect(page.status).toBe(200)
+    expect(page.body).toContain('src="https://zenmux.ai/platform/oauth-completed?clientId=')
+    expect(page.headers['content-security-policy']).toContain('frame-src https://zenmux.ai;')
+    expect(await test.ctx.credentials.resolve(ACCESS_REF)).toMatchObject({ value: 'refreshed-access' })
+    expect((await run(test, ' logout')).kind).toBe('success')
+    expect(requests.map(body => body.get('grant_type'))).toEqual(['authorization_code', 'refresh_token'])
+    expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).toEqual([
+      'https://zenmux.dev/.well-known/oauth-authorization-server',
+      'https://zenmux.dev/oauth/token',
+      'https://zenmux.dev/oauth/token',
+      'https://zenmux.dev/oauth/revoke',
+    ])
+    for (const [, init] of vi.mocked(fetch).mock.calls) expect(init?.redirect).toBe('error')
+  })
+
+  it.each([
+    { issuer: 'https://zenmux.dev' },
+    { token_endpoint: 'https://zenmux.dev/oauth/token' },
+    { authorization_endpoint: 'https://zenmux.ai.example.org/oauth/authorize' },
+  ])('retains canonical discovery validation with the alternate transport (%j)', async (invalid) => {
+    mockOAuth([], { ...METADATA, ...invalid })
+    const test = await harness(undefined, '', { apiDomain: 'zenmux.dev' })
+    expect((await run(test, ' login')).kind).toBe('error')
+    expect(fetch).toHaveBeenCalledTimes(1)
+  })
+
   it('uses the configured origin through login completion with browser auto-open disabled', async () => {
     const origin = 'https://auth.example.test:8443'
     mockOAuth([{
@@ -243,7 +301,7 @@ describe('/zenmux OAuth PKCE lifecycle', () => {
       token_endpoint: `${origin}/oauth/token`,
       revocation_endpoint: `${origin}/oauth/revoke`,
     })
-    const test = await harness(undefined, '', { oauthOrigin: `${origin}/`, clientId: 'custom-client', browserAutoOpen: false })
+    const test = await harness(undefined, '', { oauthOrigin: `${origin}/`, clientId: 'custom-client', browserAutoOpen: false, apiDomain: 'zenmux.dev' })
     const login = await run(test, ' login')
     expect(login.kind).toBe('success')
     const authorization = loginUrl(login)
@@ -257,6 +315,9 @@ describe('/zenmux OAuth PKCE lifecycle', () => {
     const page = await callback(redirect.href)
     expect(page.status).toBe(200)
     expect(page.body).toContain(`src="${origin}/platform/oauth-completed?clientId=custom-client"`)
+    expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).toEqual([
+      `${origin}/.well-known/oauth-authorization-server`, `${origin}/oauth/token`,
+    ])
     expect(page.headers['content-security-policy']).toBe(`default-src 'none'; frame-src ${origin}; style-src 'unsafe-inline'`)
   })
 

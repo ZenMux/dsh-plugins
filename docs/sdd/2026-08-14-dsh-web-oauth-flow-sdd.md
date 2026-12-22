@@ -49,9 +49,17 @@ The host command includes its validated OAuth origin beside the authorization UR
 - Headless profiles do not provide `webServer`; optional Cordis injection therefore leaves their existing command-only behavior unchanged.
 - Client-plugin unload removes both the listener and slot registration through Cordis lifecycle ownership.
 
+## Terminal and browser domains
+
+`src/network-settings.tsx` registers the ZenMux entry in Settings and the plugin manager. A single revision-checked form mutation saves the four network fields described in [network configuration](2026-08-14-optional-proxy-configuration-sdd.md). Existing profiles default to production. The confirmation for a third-party destination is bound to its normalized authority.
+
+`src/index.ts` still validates discovery metadata against the canonical issuer and stores the original endpoints. Only outbound host calls use the selected API domain. In the default deployment the authorization URL, trusted browser marker, completion iframe and its CSP remain on `zenmux.ai`. The loopback redirect URI, existing credential references and token format stay unchanged.
+
 ## Validation and rollout
 
 `tests/zenmux-oauth.spec.ts` checks the callback iframe and CSP for the default origin and a custom origin with a non-default port. Deployments overriding `oauthOrigin` must serve the completion page there. The callback URI and token exchange stay unchanged.
+
+Test alternate discovery with production metadata, foreign issuer and endpoint rejection, exchange, refresh, revocation, both catalogs and inference protocols, and requests outside ZenMux. Check that the global and plugin settings pages share the same value after reloading and that switching off restores the production transport. Existing profiles without this field default to disabled.
 
 Run unit, loader-composition, package, and browser tests locally. Install the packed artifact into a local DSH Web profile, restart DSH, confirm the client bundle appears in `window.__DSH_BOOT__`, execute `/zenmux login`, and verify a ZenMux authorization tab plus the manual-link fallback before committing or publishing.
 

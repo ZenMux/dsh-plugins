@@ -19,7 +19,7 @@
 
 | DeepSeek Harness | ZenMux 插件 |
 | --- | --- |
-| 0.3.0-rc.4 及后续 0.3.x 版本 | `@zenmux/dsh-plugins@0.3.0` |
+| 0.3.0-rc.4 及后续 0.3.x 版本 | `@zenmux/dsh-plugins@0.3.1` |
 | 0.2.0-rc.2 起的 0.2.x 版本 | `@zenmux/dsh-plugins@0.2.2` |
 
 DSH 0.3 将两组模型分别注册为 `zenmux-anthropic` 和 `zenmux-openai`。若之前自定义过 `llm-pi-ai.providers` 下的 ZenMux 配置，升级后请在「设置 → 模型」核对这两组配置。新配置优先于旧条目，供应商 ID 和 OAuth 凭据引用保持不变。
@@ -31,13 +31,13 @@ DSH 0.3 将两组模型分别注册为 `zenmux-anthropic` 和 `zenmux-openai`。
 在 Desktop 中打开**插件 → 添加插件 → 安装第三方插件**，填写：
 
 ```text
-@zenmux/dsh-plugins@0.3.0
+@zenmux/dsh-plugins@0.3.1
 ```
 
 使用 Web profile 时，先完全退出正在运行的 DSH，再通过命令行安装：
 
 ```sh
-dsh plugin --profile web add @zenmux/dsh-plugins@0.3.0
+dsh plugin --profile web add @zenmux/dsh-plugins@0.3.1
 dsh web
 ```
 
@@ -50,6 +50,12 @@ dsh web
 ```
 
 在浏览器中批准 ZenMux 授权，然后返回 DSH。使用 `/zenmux status` 查看连接状态；使用 `/zenmux logout` 退出当前安装实例。
+
+## 网络设置
+
+打开「设置 → ZenMux」。API 域名默认是 `zenmux.ai`。填入 `zenmux.dev` 后，DSH 的 OAuth、模型列表和推理请求走该域名，浏览器授权和登录完成页仍使用 `zenmux.ai`。也可以输入带可选端口的 HTTPS 域名。它需要支持 ZenMux 接口并返回原有的 OAuth 签发方。请只填写可信网关，因为它会收到授权码、令牌和推理内容。已单独配置的其他网关地址保持不变。
+
+代理可选「跟随 DSH」「直连」或「手动」。手动代理支持 HTTP、HTTPS、SOCKS5 和 SOCKS5H，地址中不能包含用户名或密码。若企业代理使用操作系统已信任的证书，可打开「信任系统 CA 证书」。TLS 校验始终开启。点击「保存」后，新请求立即生效。「恢复默认」后也需点击「保存」。
 
 ## 选择模型
 
@@ -65,7 +71,7 @@ dsh web
 退出正在运行的 DSH，更新插件后重新启动：
 
 ```sh
-dsh plugin --profile web add @zenmux/dsh-plugins@0.3.0
+dsh plugin --profile web add @zenmux/dsh-plugins@0.3.1
 dsh web
 ```
 

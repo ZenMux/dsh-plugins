@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
+import { SessionId } from '@deepseek-ai/dsh-session'
 import LlmRuntime, { LlmAdapter, type GenerateOptions, type StreamChunk } from '@deepseek-ai/dsh-llm'
+import { TerminalNetwork } from '../src/terminal-url.js'
 import { installZenMuxSessionHeader, ZENMUX_SESSION_HEADER } from '../src/session-header.js'
 
 class FetchingAdapter extends LlmAdapter {
@@ -22,6 +24,69 @@ afterEach(async () => {
 })
 
 describe('ZenMux session header', () => {
+  it('routes both protocols live, including a sessionless Request, without changing other providers', async () => {
+    const seen: Request[] = []
+    vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      seen.push(new Request(input, init))
+      return Promise.resolve(new Response('{}'))
+    }))
+    const ctx = new Context()
+    context = ctx
+    let domain = 'zenmux.ai'
+    const network = new TerminalNetwork({
+      apiDomain: { get: () => domain },
+      proxyMode: { get: () => 'inherit' },
+      manualProxyUrl: { get: () => '' },
+      useSystemCa: { get: () => false },
+    })
+    await ctx.plugin(LlmRuntime)
+    class RequestAdapter extends LlmAdapter {
+      async *stream(options: GenerateOptions): AsyncIterable<StreamChunk> {
+        await fetch(new Request(options.model, {
+          method: 'POST', headers: { 'x-existing': 'kept' }, body: 'test-body',
+        }))
+        yield { type: 'finish', reason: { kind: 'stop' } }
+      }
+    }
+    await ctx.plugin({
+      inject: ['llm'],
+      apply(pluginCtx: Context) {
+        pluginCtx.llm.registerAdapter(['zenmux', 'zenmux-models', 'other'], new RequestAdapter())
+        const remove = installZenMuxSessionHeader(pluginCtx, network)
+        pluginCtx.effect(() => remove, 'test.zenmux-routing')
+      },
+    })
+    async function request(provider: string, model: string) {
+      for await (const _chunk of ctx.llm.stream({ provider, model, messages: [] })) {
+        // Drain the adapter.
+      }
+    }
+    const anthropic = 'https://zenmux.ai/api/anthropic/v1/messages?beta=true'
+    const openai = 'https://zenmux.ai/api/v1/chat/completions'
+    const custom = 'https://gateway.example.com/api/v1/chat/completions'
+    await request('zenmux', anthropic)
+    domain = 'zenmux.dev'
+    await request('zenmux', anthropic)
+    await request('zenmux-models', openai)
+    await request('other', openai)
+    await request('zenmux-models', custom)
+    await fetch(openai)
+    domain = 'relay.example.org:8443'
+    await request('zenmux-models', openai)
+    domain = 'zenmux.ai'
+    await request('zenmux-models', openai)
+    expect(seen.map(r => r.url)).toEqual([
+      anthropic, 'https://zenmux.dev/api/anthropic/v1/messages?beta=true',
+      'https://zenmux.dev/api/v1/chat/completions', openai, custom, openai,
+      'https://relay.example.org:8443/api/v1/chat/completions', openai,
+    ])
+    expect(seen[1]?.method).toBe('POST')
+    expect(seen[1]?.headers.has(ZENMUX_SESSION_HEADER)).toBe(false)
+    expect(seen[1]?.headers.get('x-existing')).toBe('kept')
+    expect(await seen[1]?.text()).toBe('test-body')
+    expect(seen[1]?.redirect).toBe('error')
+  })
+
   it('adds the current DSH session id only to ZenMux provider requests', async () => {
     const seen: Headers[] = []
     vi.stubGlobal('fetch', vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
@@ -44,7 +109,7 @@ describe('ZenMux session header', () => {
       provider: 'zenmux',
       model: 'model',
       messages: [],
-      sessionId: 'session-123' as GenerateOptions['sessionId'],
+      sessionId: SessionId('session-123'),
     })) {
       // Consume the stream so the adapter performs its request.
     }
@@ -52,7 +117,7 @@ describe('ZenMux session header', () => {
       provider: 'other',
       model: 'model',
       messages: [],
-      sessionId: 'session-456' as GenerateOptions['sessionId'],
+      sessionId: SessionId('session-456'),
     })) {
       // Consume the control request.
     }

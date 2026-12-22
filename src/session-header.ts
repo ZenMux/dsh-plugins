@@ -2,21 +2,26 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import type { Context } from '@deepseek-ai/cordis'
 import type { StreamChunk } from '@deepseek-ai/dsh-llm'
 import type {} from '@deepseek-ai/dsh-llm'
+import type { TerminalNetwork } from './terminal-url.js'
 
 export const ZENMUX_SESSION_HEADER = 'x-zenmux-session-id'
 
 const ZENMUX_PROVIDERS = new Set(['zenmux', 'zenmux-models'])
 
+interface ZenMuxStream {
+  readonly sessionId?: string
+}
+
 async function* streamWithSession(
-  storage: AsyncLocalStorage<string>,
-  sessionId: string,
+  storage: AsyncLocalStorage<ZenMuxStream>,
+  scope: ZenMuxStream,
   next: () => AsyncIterable<StreamChunk>,
 ): AsyncIterable<StreamChunk> {
-  const iterator = storage.run(sessionId, () => next()[Symbol.asyncIterator]())
+  const iterator = storage.run(scope, () => next()[Symbol.asyncIterator]())
   let exhausted = false
   try {
     while (true) {
-      const result = await storage.run(sessionId, () => iterator.next())
+      const result = await storage.run(scope, () => iterator.next())
       if (result.done) {
         exhausted = true
         return
@@ -24,7 +29,7 @@ async function* streamWithSession(
       yield result.value
     }
   } finally {
-    if (!exhausted) await storage.run(sessionId, async () => iterator.return?.())
+    if (!exhausted) await storage.run(scope, async () => iterator.return?.())
   }
 }
 
@@ -44,19 +49,24 @@ function mergedHeaders(input: string | URL | Request, init: RequestInit | undefi
  * wrapper only acts inside that scope, so OAuth, catalog refreshes, other
  * providers, and concurrent sessions retain their own headers.
  */
-export function installZenMuxSessionHeader(ctx: Context): () => void {
-  const storage = new AsyncLocalStorage<string>()
+export function installZenMuxSessionHeader(ctx: Context, network?: TerminalNetwork): () => void {
+  const storage = new AsyncLocalStorage<ZenMuxStream>()
   const originalFetch = globalThis.fetch
   const wrappedFetch: typeof fetch = (input, init) => {
-    const sessionId = storage.getStore()
-    if (sessionId === undefined) return originalFetch(input, init)
-    return originalFetch(input, { ...init, headers: mergedHeaders(input, init, sessionId) })
+    const scope = storage.getStore()
+    if (!scope) return originalFetch(input, init)
+    const options = scope.sessionId === undefined
+      ? init
+      : { ...init, headers: mergedHeaders(input, init, scope.sessionId) }
+    return network ? network.fetch(originalFetch, input, options) : originalFetch(input, options)
   }
   globalThis.fetch = wrappedFetch
 
   const removeListener = ctx.on('llm/stream', (options, next) => {
-    if (!ZENMUX_PROVIDERS.has(options.provider) || options.sessionId === undefined) return next()
-    return streamWithSession(storage, String(options.sessionId), next)
+    if (!ZENMUX_PROVIDERS.has(options.provider)) return next()
+    if (options.sessionId === undefined && !network) return next()
+    const scope = options.sessionId === undefined ? {} : { sessionId: String(options.sessionId) }
+    return streamWithSession(storage, scope, next)
   })
 
   return () => {

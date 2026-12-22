@@ -7,6 +7,7 @@ import type {} from '@deepseek-ai/dsh-api-session-controller/client'
 import type {} from '@deepseek-ai/dsh-client-ui-renderer/client'
 import type {} from '@deepseek-ai/dsh-client-ui-commands/client'
 import type {} from '@deepseek-ai/dsh-client-ui-chat/client'
+import { registerNetworkSettings } from './network-settings.js'
 import {
   BROWSER_AUTO_OPEN_DISABLED_LINE,
   OAUTH_ORIGIN_LINE_PREFIX,
@@ -15,8 +16,8 @@ import {
 
 /** Client plugin name. */
 export const name = 'zenmux-client'
-/** Services required for command acknowledgements and command-row registration. */
-export const inject = ['slots']
+/** Browser services for the command card and plugin settings. */
+export const inject = ['slots', 'locale', 'configForms']
 
 const AUTHORIZE_PATH = '/oauth/authorize'
 const STATUS_POLL_INTERVAL_MS = 1_000
@@ -189,6 +190,8 @@ function ZenMuxCommandCard({ node }: CommandRowProps): ReactNode {
 
 /** Mount popup behavior and the ZenMux command card into DSH Web. */
 export function apply(ctx: Context): void {
+  registerNetworkSettings(ctx)
+
   ctx.on('command/executed', (_sessionId, commandName, result) => {
     if (commandName !== 'zenmux') return
     const url = authorizationUrlFromResult(result)

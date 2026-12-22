@@ -1,38 +1,20 @@
-# Optional proxy configuration
+# ZenMux network configuration
 
-## Background
+## Problem and scope
 
-The published bundle patch supplied a machine-specific SOCKS endpoint. Installations without a listener at that address failed OAuth discovery before the login URL could be returned.
+Some Desktop users can reach the gateway only through a proxy or a different API hostname. DSH can use a host-wide proxy, but applying one to every tool and provider is unnecessary for a ZenMux-only route. Support per-profile changes without restarting, altering the system trust store or rewriting the browser login URL. There are no server API or credential schema changes.
 
-## Goals
+## Settings and routing
 
-- Mount the OAuth controller without injecting deployment-specific network settings.
-- Keep `proxyUrl` as an optional, explicitly configured capability.
-- Inherit `HTTPS_PROXY` or `https_proxy` when plugin configuration is empty.
-- Use direct requests when neither source supplies a proxy.
-
-## Non-goals
-
-- Detect desktop or operating-system proxy settings.
-- Select or discover a proxy endpoint automatically.
-- Change OAuth, credential, or provider behavior.
-
-## Affected files
-
-- `cordis.patch.yml`: remove the bundled `proxyUrl` value.
-- `tests/loader-composition.spec.ts`: prevent deployment config from returning to the bundle patch.
-- `src/index.ts`: resolve explicit config before environment variables and support HTTP(S) proxy URLs.
-- `package.json`: provide the HTTP(S) proxy transport.
-- `README.md` and `README.zh.md`: document configuration priority and direct fallback.
-
-## Control flow and edge cases
-
-The bundle mounts the plugin with no config block. Resolution uses the first non-empty value from explicit `proxyUrl`, `HTTPS_PROXY`, and `https_proxy`. HTTP(S) URLs use an HTTPS tunneling agent, remote-DNS SOCKS URLs use the SOCKS agent, and requests use native `fetch` when all sources are empty. Invalid schemes fail during plugin initialization, and an unavailable selected proxy continues to fail closed.
+- `src/network-options.ts` validates the API domain and proxy. `src/network-settings.tsx` saves `apiDomain` (default `zenmux.ai`), `proxyMode` (default `inherit`), `manualProxyUrl` (default empty) and `useSystemCa` (default false) together through DSH config forms. The UI rejects URLs containing credentials and requires confirmation for a new non-official API domain.
+- `src/index.ts` exposes live fields. Browser authorization and metadata validation keep the configured issuer. `src/terminal-url.ts` replaces only the authority for standard production discovery, token, revoke, model list and inference paths. A custom gateway origin stays intact. Redirects are rejected when changing the authority.
+- Inherit keeps DSH transport defaults and the legacy host-side `proxyUrl` or HTTPS proxy environment configuration. Direct and manual use private Undici dispatchers. Manual supports HTTP, HTTPS and remote-DNS SOCKS5, with SOCKS5H normalized to SOCKS5. No retry on a different transport is attempted. The optional CA setting combines the process defaults with OS certificates for the plugin only. Node 24's fetch uses the legacy dispatcher handler interface, so the Undici 8 dispatcher is wrapped for compatibility.
+- `src/session-header.ts` applies the same transport only inside ZenMux inference streams, including calls without a session ID. Existing session headers and request bodies survive the route change. The dispatcher is replaced on demand after a proxy or CA change, and closed on disposal.
 
 ## Validation and rollout
 
-Build and run the unit and real-composition tests, inspect the packed artifact, and publish as `0.1.2`. Existing profiles that explicitly set `proxyUrl` retain their chosen route; profiles without it inherit the environment before connecting directly.
+Test direct and manual modes, proxy rejection, domain validation and a failed settings write. Verify that sibling providers keep their transport. Test a fresh profile and a reload of a saved profile, then check OAuth discovery and the browser URL separately. Use synthetic credentials for exchange and inference. Existing installations require no migration. Reset the form and save to restore defaults.
 
-## Compatibility and open questions
+## Open questions
 
-There are no API or credential-format changes. No open questions remain.
+Proxy passwords remain outside the settings UI. The existing host environment remains available for deployments that require authenticated proxies.

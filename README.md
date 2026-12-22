@@ -19,7 +19,7 @@ Check `dsh --version` or the Desktop app version before installing.
 
 | DeepSeek Harness | ZenMux plugin |
 | --- | --- |
-| 0.3.0-rc.4 and later 0.3.x releases | `@zenmux/dsh-plugins@0.3.0` |
+| 0.3.0-rc.4 and later 0.3.x releases | `@zenmux/dsh-plugins@0.3.1` |
 | 0.2.x from 0.2.0-rc.2 | `@zenmux/dsh-plugins@0.2.2` |
 
 DSH 0.3 registers two provider rows, `zenmux-anthropic` and `zenmux-openai`. If you previously customized the ZenMux entries under `llm-pi-ai.providers`, review the corresponding cards in **Settings → Models** after upgrading. The new rows take precedence over those older entries. The provider IDs and OAuth credential references stay the same.
@@ -31,13 +31,13 @@ The examples pin the verified release. Immediately after publication, pnpm’s m
 In Desktop, open **Plugins → Add plugin → Install third-party plugin** and enter:
 
 ```text
-@zenmux/dsh-plugins@0.3.0
+@zenmux/dsh-plugins@0.3.1
 ```
 
 For the Web profile, fully stop the running DSH process and install from the command line:
 
 ```sh
-dsh plugin --profile web add @zenmux/dsh-plugins@0.3.0
+dsh plugin --profile web add @zenmux/dsh-plugins@0.3.1
 dsh web
 ```
 
@@ -50,6 +50,12 @@ In a DSH conversation, run:
 ```
 
 Approve the ZenMux authorization page and return to DSH. Check the connection with `/zenmux status`; disconnect this installation with `/zenmux logout`.
+
+## Network settings
+
+Open **Settings → ZenMux**. The API domain defaults to `zenmux.ai`. Enter `zenmux.dev` to route DSH requests there while keeping the browser authorization and completion pages on `zenmux.ai`. You can also enter a trusted HTTPS domain with an optional port. It must serve the ZenMux routes and advertise the original OAuth issuer. Only trust a gateway that may receive OAuth codes, tokens and model content. Explicit custom gateway URLs keep their configured origin.
+
+Choose **Use DSH settings**, **Direct**, or **Manual**. Manual mode accepts an HTTP, HTTPS, SOCKS5 or SOCKS5H proxy URL without embedded credentials. For TLS inspection, enable **Trust system CA certificates** only if the required CA is already trusted by your operating system. TLS verification stays enabled. Click **Save** to apply the changes to new requests. **Restore defaults** resets the form, then **Save** applies it.
 
 ## Choose a model
 
@@ -65,7 +71,7 @@ The first eligible Anthropic request can create a prompt cache. Later requests w
 Quit the running DSH process, update the plugin, then restart DSH:
 
 ```sh
-dsh plugin --profile web add @zenmux/dsh-plugins@0.3.0
+dsh plugin --profile web add @zenmux/dsh-plugins@0.3.1
 dsh web
 ```
 
@@ -95,7 +101,7 @@ Run `/zenmux login` again.
 
 ### Network or TLS errors
 
-OAuth requests connect directly by default and can use an explicit HTTP(S)/SOCKS proxy. Custom TLS interception may also require `NODE_EXTRA_CA_CERTS` before DSH starts. See the [implementation and rollout notes](https://github.com/ZenMux/dsh-plugins/tree/main/docs/sdd) for advanced deployment details.
+Review **Settings → ZenMux** and verify that your proxy is running. See the [implementation and rollout notes](https://github.com/ZenMux/dsh-plugins/tree/main/docs/sdd) for advanced deployment details.
 
 ## Development
 

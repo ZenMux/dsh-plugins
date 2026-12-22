@@ -19,6 +19,8 @@ import z from '@deepseek-ai/schemastery'
 import { HttpsProxyAgent } from 'https-proxy-agent'
 import { SocksProxyAgent } from 'socks-proxy-agent'
 import { partitionRefreshModels } from './model-refresh.js'
+import { TerminalNetwork, type NetworkConfig } from './terminal-url.js'
+import { DEFAULT_API_DOMAIN, type NetworkOptions } from './network-options.js'
 import { installZenMuxSessionHeader } from './session-header.js'
 import {
   BROWSER_AUTO_OPEN_DISABLED_LINE,
@@ -56,7 +58,7 @@ function envScopes(): string[] {
 }
 
 /** User-configurable ZenMux OAuth deployment values. */
-export interface Config {
+export interface Config extends Partial<NetworkOptions> {
   /** ZenMux OAuth authorization-server origin. */
   oauthOrigin: string
   /** Registered ZenMux public OAuth client id. */
@@ -81,8 +83,14 @@ export interface Config {
   refreshSkewMs: number
 }
 
+type RuntimeConfig = Omit<Config, keyof NetworkOptions> & NetworkConfig
+
 /** Validated Cordis configuration. */
-export const Config: z<Config> = z.object({
+export const Config: z<Config, RuntimeConfig> = z.object({
+  apiDomain: z.string().default(DEFAULT_API_DOMAIN).volatile(),
+  proxyMode: z.union(['inherit', 'direct', 'manual']).default('inherit').volatile(),
+  manualProxyUrl: z.string().default('').volatile(),
+  useSystemCa: z.boolean().default(false).volatile(),
   oauthOrigin: z.string().default(envValue('ZENMUX_OAUTH_ORIGIN', PRODUCTION_OAUTH_ORIGIN)),
   clientId: z.string().pattern(/^[A-Za-z0-9._~-]+$/u).default(envValue('ZENMUX_OAUTH_CLIENT_ID', DEFAULT_CLIENT_ID)),
   scopes: z.array(String).default(envScopes()),
@@ -96,7 +104,8 @@ export const Config: z<Config> = z.object({
   refreshSkewMs: z.number().min(0).max(MAX_TIMER_DELAY_MS).default(60_000),
 })
 
-interface ResolvedConfig extends Omit<Config, 'accessTokenRef' | 'tokenSetRef'> {
+interface ResolvedConfig extends Omit<RuntimeConfig, keyof NetworkOptions | 'accessTokenRef' | 'tokenSetRef'> {
+  readonly network: TerminalNetwork
   readonly accessTokenRef: CredentialRef
   readonly tokenSetRef: CredentialRef
 }
@@ -135,7 +144,7 @@ interface TokenResponse {
 }
 
 /** Resolve and judge config facts that depend on more than one schema field. */
-function resolveConfig(config: Config): ResolvedConfig {
+function resolveConfig(config: RuntimeConfig): ResolvedConfig {
   const oauthUrl = new URL(config.oauthOrigin)
   const isLoopbackHttp = oauthUrl.protocol === 'http:'
     && (oauthUrl.hostname === '127.0.0.1' || oauthUrl.hostname === 'localhost' || oauthUrl.hostname === '[::1]')
@@ -163,6 +172,7 @@ function resolveConfig(config: Config): ResolvedConfig {
     }
   }
   return Object.freeze({
+    network: new TerminalNetwork(config),
     oauthOrigin: oauthUrl.origin,
     clientId: config.clientId,
     scopes,
@@ -518,6 +528,8 @@ class ZenMuxOAuthController {
     this.lifetime.abort(new Error('zenmux disposed'))
     await this.stopPending()
     await this.queueTail
+    this.config.network.close()
+    this.proxyAgent?.destroy()
   }
 
   /** Current human-readable state without exposing token values. */
@@ -779,9 +791,10 @@ class ZenMuxOAuthController {
     init?: OAuthRequestInit,
     limit: ResponseLimit = OAUTH_RESPONSE_LIMIT,
   ): Promise<OAuthHttpResponse> {
+    const network = this.config.network
     const signal = AbortSignal.any([this.lifetime.signal, AbortSignal.timeout(this.config.requestTimeoutMs)])
-    if (this.proxyAgent === undefined) {
-      const response = await fetch(input, { ...init, signal })
+    if (!network.inherit || this.proxyAgent === undefined) {
+      const response = await network.fetch(fetch, input, { ...init, signal })
       let body: Promise<string> | undefined
       return {
         ok: response.ok,
@@ -798,7 +811,8 @@ class ZenMuxOAuthController {
       }
     }
     return new Promise((resolve, reject) => {
-      const request = httpsRequest(input, {
+      const request = httpsRequest(network.destination(input) ?? input, {
+        ...network.ca && { ca: network.ca },
         method: init?.method ?? 'GET',
         headers: init?.headers,
         agent: this.proxyAgent,
@@ -835,8 +849,9 @@ class ZenMuxOAuthController {
  * @param config - validated OAuth deployment configuration.
  * @returns startup after stored credentials are repaired and refresh is scheduled.
  */
-export async function apply(ctx: Context, config: Config): Promise<void> {
-  const controller = new ZenMuxOAuthController(ctx, resolveConfig(config))
+export async function apply(ctx: Context, config: RuntimeConfig): Promise<void> {
+  const resolved = resolveConfig(config)
+  const controller = new ZenMuxOAuthController(ctx, resolved)
   await controller.start()
   ctx.inject(['settings'], (settingsCtx) => {
     const injected = settingsCtx as Context & { readonly settings: ModelSettings }
@@ -844,7 +859,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     settingsCtx.effect(() => uninstall, 'zenmux.model-settings')
   })
   ctx.inject(['llm'], (llmCtx) => {
-    const uninstall = installZenMuxSessionHeader(llmCtx)
+    const uninstall = installZenMuxSessionHeader(llmCtx, resolved.network)
     llmCtx.effect(() => uninstall, 'zenmux.session-header')
   })
   const restoreCredentialResolve = controller.installCredentialRefresh()

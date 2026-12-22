@@ -2,7 +2,7 @@ import type { Context } from '@deepseek-ai/cordis';
 import type { CommandResult } from '@deepseek-ai/dsh-commands/types';
 /** Client plugin name. */
 export declare const name = "zenmux-client";
-/** Services required for command acknowledgements and command-row registration. */
+/** Browser services for the command card and plugin settings. */
 export declare const inject: string[];
 export { BROWSER_AUTO_OPEN_DISABLED_LINE } from './shared.js';
 /** Public, credential-free OAuth state returned by the host browser route. */

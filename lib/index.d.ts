@@ -7,12 +7,14 @@
  */
 import type { Context } from '@deepseek-ai/cordis';
 import z from '@deepseek-ai/schemastery';
+import { type NetworkConfig } from './terminal-url.js';
+import { type NetworkOptions } from './network-options.js';
 /** Cordis plugin name. */
 export declare const name = "zenmux";
 /** Services required for login commands and durable token storage. */
 export declare const inject: string[];
 /** User-configurable ZenMux OAuth deployment values. */
-export interface Config {
+export interface Config extends Partial<NetworkOptions> {
     /** ZenMux OAuth authorization-server origin. */
     oauthOrigin: string;
     /** Registered ZenMux public OAuth client id. */
@@ -36,13 +38,15 @@ export interface Config {
     /** Refresh this long before the access-token expiry. */
     refreshSkewMs: number;
 }
+type RuntimeConfig = Omit<Config, keyof NetworkOptions> & NetworkConfig;
 /** Validated Cordis configuration. */
-export declare const Config: z<Config>;
+export declare const Config: z<Config, RuntimeConfig>;
 /**
  * Mount the ZenMux OAuth controller and `/zenmux` human command.
  * @param ctx - context carrying commands and writable credentials.
  * @param config - validated OAuth deployment configuration.
  * @returns startup after stored credentials are repaired and refresh is scheduled.
  */
-export declare function apply(ctx: Context, config: Config): Promise<void>;
+export declare function apply(ctx: Context, config: RuntimeConfig): Promise<void>;
+export {};
 //# sourceMappingURL=index.d.ts.map
