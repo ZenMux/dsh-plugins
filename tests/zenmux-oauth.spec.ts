@@ -238,21 +238,35 @@ describe('ZenMux plugin registration', () => {
 })
 
 describe('/zenmux OAuth PKCE lifecycle', () => {
-  it('uses a configured OAuth origin and can suppress browser auto-open', async () => {
-    const origin = 'https://auth.example.test'
-    mockOAuth([], {
+  it('uses the configured origin through login completion with browser auto-open disabled', async () => {
+    const origin = 'https://auth.example.test:8443'
+    mockOAuth([{
+      access_token: 'custom-access',
+      refresh_token: 'custom-refresh',
+      expires_in: 3600,
+      token_type: 'Bearer',
+    }], {
       ...METADATA,
       issuer: origin,
       authorization_endpoint: `${origin}/oauth/authorize`,
       token_endpoint: `${origin}/oauth/token`,
       revocation_endpoint: `${origin}/oauth/revoke`,
     })
-    const test = await harness(undefined, '', { oauthOrigin: origin, browserAutoOpen: false })
+    const test = await harness(undefined, '', { oauthOrigin: `${origin}/`, clientId: 'custom-client', browserAutoOpen: false })
     const login = await run(test, ' login')
     expect(login.kind).toBe('success')
-    expect(loginUrl(login).origin).toBe(origin)
+    const authorization = loginUrl(login)
+    expect(authorization.origin).toBe(origin)
     expect(login.text).toContain(`ZenMux OAuth origin: ${origin}`)
     expect(login.text).toContain(BROWSER_AUTO_OPEN_DISABLED_LINE)
+
+    const redirect = new URL(authorization.searchParams.get('redirect_uri') ?? '')
+    redirect.searchParams.set('code', 'custom-code')
+    redirect.searchParams.set('state', authorization.searchParams.get('state') ?? '')
+    const page = await callback(redirect.href)
+    expect(page.status).toBe(200)
+    expect(page.body).toContain(`src="${origin}/platform/oauth-completed?clientId=custom-client"`)
+    expect(page.headers['content-security-policy']).toBe(`default-src 'none'; frame-src ${origin}; style-src 'unsafe-inline'`)
   })
 
   it('logs in through one validated loopback callback and stores a recoverable token set', async () => {
@@ -289,9 +303,11 @@ describe('/zenmux OAuth PKCE lifecycle', () => {
     const page = await callback(accepted.href)
     expect(page.status).toBe(200)
     expect(page.headers['content-type']).toBe('text/html; charset=utf-8')
+    expect(page.headers['content-security-policy']).toBe("default-src 'none'; frame-src https://zenmux.ai; style-src 'unsafe-inline'")
+    expect(page.headers['referrer-policy']).toBe('no-referrer')
     expect(page.body).toContain('<iframe')
     expect(page.body).toContain(
-      'src="https://pre.zenmux.ai/platform/oauth-completed?clientId=zpc_TpZNdEix0d_c_bFrBrUzwXOp"',
+      'src="https://zenmux.ai/platform/oauth-completed?clientId=zpc_TpZNdEix0d_c_bFrBrUzwXOp"',
     )
     expect(page.body).not.toContain('authorization-code')
     expect(page.body).not.toContain('access-one')

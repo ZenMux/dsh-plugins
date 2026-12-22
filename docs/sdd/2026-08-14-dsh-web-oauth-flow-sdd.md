@@ -37,7 +37,8 @@ The host command includes its validated OAuth origin beside the authorization UR
 3. The Web client receives the successful command result and opens its validated authorization URL with `noopener,noreferrer`.
 4. The durable command node uses the ZenMux card. Its link remains available when an automatic popup is blocked.
 5. While a login card is waiting, it polls the same-origin `GET /zenmux/oauth/status` route once per second. The route is registered only when DSH's optional Web server service exists and returns no credentials.
-6. Once the route reports a stored OAuth session, the card changes to `已连接`, shows the expiry detail, hides the login link, and stops polling. Replayed historical login cards follow the same path after a page reload.
+6. After storing the tokens, the loopback callback embeds `/platform/oauth-completed` at the validated `oauthOrigin` (default `https://zenmux.ai`). The iframe URL carries only `clientId`. Its origin is the sole CSP `frame-src` and the callback suppresses the referrer.
+7. Once the route reports a stored OAuth session, the card changes to `已连接`, shows the expiry detail, hides the login link, and stops polling. Replayed historical login cards follow the same path after a page reload.
 
 ## Edge cases
 
@@ -49,6 +50,8 @@ The host command includes its validated OAuth origin beside the authorization UR
 - Client-plugin unload removes both the listener and slot registration through Cordis lifecycle ownership.
 
 ## Validation and rollout
+
+`tests/zenmux-oauth.spec.ts` checks the callback iframe and CSP for the default origin and a custom origin with a non-default port. Deployments overriding `oauthOrigin` must serve the completion page there. The callback URI and token exchange stay unchanged.
 
 Run unit, loader-composition, package, and browser tests locally. Install the packed artifact into a local DSH Web profile, restart DSH, confirm the client bundle appears in `window.__DSH_BOOT__`, execute `/zenmux login`, and verify a ZenMux authorization tab plus the manual-link fallback before committing or publishing.
 

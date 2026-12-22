@@ -371,13 +371,13 @@ function callbackPage(response: ServerResponse, status: number, title: string, m
 }
 
 /** Show ZenMux's client-aware completion UI after credentials are safely stored. */
-function completionPage(response: ServerResponse, clientId: string): void {
-  const completionUrl = new URL('https://pre.zenmux.ai/platform/oauth-completed')
-  completionUrl.searchParams.set('clientId', clientId)
+function completionPage(response: ServerResponse, config: ResolvedConfig): void {
+  const completionUrl = new URL('/platform/oauth-completed', config.oauthOrigin)
+  completionUrl.searchParams.set('clientId', config.clientId)
   response.writeHead(200, {
     'Content-Type': 'text/html; charset=utf-8',
     'Cache-Control': 'no-store',
-    'Content-Security-Policy': "default-src 'none'; frame-src https://pre.zenmux.ai; style-src 'unsafe-inline'",
+    'Content-Security-Policy': `default-src 'none'; frame-src ${completionUrl.origin}; style-src 'unsafe-inline'`,
     'Referrer-Policy': 'no-referrer',
     'X-Content-Type-Options': 'nosniff',
   })
@@ -638,7 +638,7 @@ class ZenMuxOAuthController {
         }
         await this.commitTokenResponse(token, token.refreshToken)
       })
-      completionPage(response, this.config.clientId)
+      completionPage(response, this.config)
     } catch {
       this.ctx.logger.warn('zenmux: authorization-code exchange failed')
       callbackPage(response, 502, 'ZenMux login failed', 'The authorization code could not be exchanged. Return to DeepSeek Harness and try again.')
