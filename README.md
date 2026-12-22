@@ -26,16 +26,18 @@ DSH 0.3 registers two provider rows, `zenmux-anthropic` and `zenmux-openai`. If 
 
 The examples below target DSH 0.3. The CLI requires Node.js 24.22.3 or newer in the 24.x line, or 26.13.1 and above.
 
+The examples pin the verified release. Immediately after publication, pnpm’s minimum release age can cause `@latest` to select an older, incompatible plugin.
+
 In Desktop, open **Plugins → Add plugin → Install third-party plugin** and enter:
 
 ```text
-@zenmux/dsh-plugins@latest
+@zenmux/dsh-plugins@0.3.0
 ```
 
 For the Web profile, fully stop the running DSH process and install from the command line:
 
 ```sh
-dsh plugin --profile web add @zenmux/dsh-plugins@latest
+dsh plugin --profile web add @zenmux/dsh-plugins@0.3.0
 dsh web
 ```
 
@@ -63,7 +65,7 @@ The first eligible Anthropic request can create a prompt cache. Later requests w
 Quit the running DSH process, update the plugin, then restart DSH:
 
 ```sh
-dsh plugin --profile web add @zenmux/dsh-plugins@latest
+dsh plugin --profile web add @zenmux/dsh-plugins@0.3.0
 dsh web
 ```
 

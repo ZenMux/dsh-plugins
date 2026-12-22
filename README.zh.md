@@ -26,16 +26,18 @@ DSH 0.3 将两组模型分别注册为 `zenmux-anthropic` 和 `zenmux-openai`。
 
 下方示例适用于 DSH 0.3。命令行版需要 Node.js 24.22.3 及以上的 24.x 版本，或 26.13.1 及以上版本。
 
+示例指定了已验证的版本。新版本刚发布时，pnpm 的最短发布时长设置可能让 `@latest` 选中不兼容的旧版插件。
+
 在 Desktop 中打开**插件 → 添加插件 → 安装第三方插件**，填写：
 
 ```text
-@zenmux/dsh-plugins@latest
+@zenmux/dsh-plugins@0.3.0
 ```
 
 使用 Web profile 时，先完全退出正在运行的 DSH，再通过命令行安装：
 
 ```sh
-dsh plugin --profile web add @zenmux/dsh-plugins@latest
+dsh plugin --profile web add @zenmux/dsh-plugins@0.3.0
 dsh web
 ```
 
@@ -63,7 +65,7 @@ dsh web
 退出正在运行的 DSH，更新插件后重新启动：
 
 ```sh
-dsh plugin --profile web add @zenmux/dsh-plugins@latest
+dsh plugin --profile web add @zenmux/dsh-plugins@0.3.0
 dsh web
 ```
 
