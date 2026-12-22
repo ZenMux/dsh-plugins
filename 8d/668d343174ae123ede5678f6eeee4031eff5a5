@@ -1,0 +1,21 @@
+README.md
+  s_44b0c8b3f00b45::t_51ed8aaf59476b 29-30,34,40,68
+README.zh.md
+  s_44b0c8b3f00b45::t_aac44cf5571479 29-30,34,40,68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.1",
+  "base_commit_sha": "8d668d343174ae123ede5678f6eeee4031eff5a5",
+  "prompts": {},
+  "sessions": {
+    "s_44b0c8b3f00b45": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29c78-ffa9-74a3-a113-07f22cf6c677",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "ilimei <hugehardzhang@gmail.com>"
+    }
+  }
+}
