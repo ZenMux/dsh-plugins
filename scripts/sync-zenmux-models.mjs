@@ -1,4 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
@@ -19,6 +19,7 @@ function isPositiveInteger(value) {
 }
 
 function quoted(value) {
+  if (/[\r\n\u0085\u2028\u2029]/u.test(value)) throw new Error('ZenMux model IDs and names must be single-line values')
   return `'${value.replaceAll("'", "''")}'`
 }
 
@@ -30,19 +31,25 @@ export function selectLanguageModels(payload) {
   const seen = new Set()
   const models = []
   for (const entry of payload.data) {
-    if (typeof entry !== 'object' || entry === null) continue
-    const id = typeof entry.id === 'string' ? entry.id.trim() : ''
-    if (id === '' || seen.has(id)) continue
-    const outputModalities = Array.isArray(entry.output_modalities) ? entry.output_modalities : []
-    if (!outputModalities.includes('text')) continue
+    if (typeof entry !== 'object' || entry === null || typeof entry.id !== 'string' || !entry.id.trim()) {
+      throw new Error('ZenMux /models returned a model without a valid id')
+    }
+    const id = entry.id.trim()
+    const outputModalities = entry.output_modalities
+    if (!Array.isArray(outputModalities) || outputModalities.length === 0
+      || outputModalities.some(value => typeof value !== 'string' || !value.trim())) {
+      throw new Error('ZenMux /models returned invalid output_modalities')
+    }
+    if (!outputModalities.includes('text') || seen.has(id)) continue
 
     seen.add(id)
     const inputModalities = Array.isArray(entry.input_modalities) ? entry.input_modalities : []
+    let name = id
+    if (typeof entry.display_name === 'string' && entry.display_name.trim()) name = entry.display_name.trim()
+    else if (typeof entry.name === 'string' && entry.name.trim()) name = entry.name.trim()
     models.push({
       id,
-      name: typeof entry.display_name === 'string' && entry.display_name.trim() !== ''
-        ? entry.display_name.trim()
-        : id,
+      name,
       contextWindow: isPositiveInteger(entry.context_length) ? entry.context_length : undefined,
       maxTokens: isPositiveInteger(entry.max_output_tokens) ? entry.max_output_tokens : undefined,
       input: inputModalities.includes('image') ? ['text', 'image'] : ['text'],
@@ -124,7 +131,7 @@ function parseArgs(argv) {
 async function loadPayload(input, url) {
   if (input !== undefined) return JSON.parse(await readFile(resolve(input), 'utf8'))
   try {
-    const response = await fetch(url, { headers: { Accept: 'application/json' } })
+    const response = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(30_000) })
     if (!response.ok) throw new Error(`ZenMux /models returned HTTP ${response.status}`)
     return response.json()
   } catch (fetchError) {
@@ -179,7 +186,14 @@ async function main() {
       throw new Error(`Bundled ZenMux model catalogs are stale; run pnpm sync:models (${totalUnique} unique text models found)`)
     }
   } else if (next !== patch) {
-    await writeFile(patchPath, next)
+    // Both catalogs must be fully written before replacing the release snapshot.
+    const temporary = `${patchPath}.${process.pid}.tmp`
+    try {
+      await writeFile(temporary, next)
+      await rename(temporary, patchPath)
+    } finally {
+      await rm(temporary, { force: true })
+    }
   }
   console.log(`ZenMux catalogs: ${anthropicModels.length} Anthropic models + ${openaiOnlyModels.length} OpenAI-only models = ${totalUnique} unique text models`)
 }

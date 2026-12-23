@@ -29,11 +29,14 @@ function modelsFromPayload(payload: unknown): RefreshModel[] {
   const models: RefreshModel[] = []
   const seen = new Set<string>()
   for (const raw of Reflect.get(payload, 'data') as unknown[]) {
-    if (typeof raw !== 'object' || raw === null) continue
+    if (typeof raw !== 'object' || raw === null) throw new Error('Invalid ZenMux model entry.')
     const entry = raw as CatalogEntry
     const id = typeof entry.id === 'string' ? entry.id.trim() : ''
     const outputs = Array.isArray(entry.output_modalities) ? entry.output_modalities : []
-    if (id === '' || seen.has(id) || !outputs.includes('text')) continue
+    if (!id || !outputs.length || !outputs.every((value: unknown) => typeof value === 'string' && value.trim().length > 0)) {
+      throw new Error('Invalid ZenMux model entry.')
+    }
+    if (seen.has(id) || !outputs.includes('text')) continue
     seen.add(id)
     const inputs = Array.isArray(entry.input_modalities) && entry.input_modalities.includes('image')
       ? ['text', 'image']
@@ -46,6 +49,7 @@ function modelsFromPayload(payload: unknown): RefreshModel[] {
     let name = id
     if (typeof entry.display_name === 'string' && entry.display_name.trim() !== '') name = entry.display_name.trim()
     else if (typeof entry.name === 'string' && entry.name.trim() !== '') name = entry.name.trim()
+    if (/[\r\n\u0085\u2028\u2029]/u.test(id + name)) throw new Error('Invalid multiline ZenMux model entry.')
     models.push({
       id,
       name,

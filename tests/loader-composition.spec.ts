@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterEach, describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import Loader from '@deepseek-ai/cordis-plugin-loader'
-import Include from '@deepseek-ai/cordis-plugin-include'
+import Include, { parseEntryYaml } from '@deepseek-ai/cordis-plugin-include'
 import type {} from '@deepseek-ai/dsh-commands'
 import { CommandSessionData, registerCommandAgent } from './command-agent.js'
 
@@ -40,25 +40,25 @@ describe('ZenMux real composition', () => {
     expect(patch).toContain('provider: zenmux-models')
     expect(patch).toContain('displayName: ZenMux · OpenAI')
     expect(patch).toContain('api: openai-completions')
-    expect(patch).toContain("id: 'google/gemini-3.7-flash'")
-    expect(patch).toContain("id: 'openai/gpt-5.6-sol'")
-    expect(patch.match(/^          - id:/gm)).toHaveLength(150)
-    expect(patch.match(/id: 'anthropic\/claude-fable-5'/g)).toHaveLength(1)
-    const anthropicBlock = patch.slice(
-      patch.indexOf('# zenmux-anthropic-model-catalog:start'),
-      patch.indexOf('# zenmux-anthropic-model-catalog:end'),
-    )
-    const openaiBlock = patch.slice(
-      patch.indexOf('# zenmux-openai-model-catalog:start'),
-      patch.indexOf('# zenmux-openai-model-catalog:end'),
-    )
-    expect(anthropicBlock.match(/^          - id:/gm)).toHaveLength(126)
-    expect(openaiBlock.match(/^          - id:/gm)).toHaveLength(24)
-    expect(anthropicBlock).toContain("id: 'anthropic/claude-fable-5'")
-    expect(openaiBlock).not.toContain("id: 'anthropic/claude-fable-5'")
+    const catalogIds = (provider: 'anthropic' | 'openai') => {
+      const marker = `# zenmux-${provider}-model-catalog`
+      const start = patch.indexOf(`${marker}:start`)
+      const end = patch.indexOf(`${marker}:end`)
+      expect(start).toBeGreaterThanOrEqual(0)
+      expect(end).toBeGreaterThan(start)
+      const models = parseEntryYaml(patch.slice(start, end))
+      if (!Array.isArray(models) || !models.length) throw new Error(`Missing ${provider} catalog`)
+      return models.map((model: unknown) => {
+        if (!model || typeof model !== 'object' || !('id' in model) || typeof model.id !== 'string' || !model.id.trim()) {
+          throw new Error(`Invalid ${provider} model id`)
+        }
+        return model.id
+      })
+    }
+    const ids = [...catalogIds('anthropic'), ...catalogIds('openai')]
+    expect(new Set(ids).size).toBe(ids.length)
     expect(patch).toContain('cacheRetention: short')
     expect(patch).toContain('high: 10240')
-    expect(patch).toContain('reasoningEfforts:')
     expect(patch).not.toContain('zenmux.dev')
     expect(patch).not.toContain('proxyUrl')
   })

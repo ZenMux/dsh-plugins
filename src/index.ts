@@ -11,13 +11,14 @@ import { createServer } from 'node:http'
 import type { IncomingMessage, Server, ServerResponse } from 'node:http'
 import { request as httpsRequest } from 'node:https'
 import type { AddressInfo } from 'node:net'
-import type { Context } from '@deepseek-ai/cordis'
+import type { Context, Volatile } from '@deepseek-ai/cordis'
 import { credentialRef } from '@deepseek-ai/dsh-credentials'
 import type { CredentialRef, ResolvedCredential } from '@deepseek-ai/dsh-credentials'
 import { MAX_TIMER_DELAY_MS } from '@deepseek-ai/dsh-timeout'
 import z from '@deepseek-ai/schemastery'
 import { HttpsProxyAgent } from 'https-proxy-agent'
 import { SocksProxyAgent } from 'socks-proxy-agent'
+import { CatalogSync, type ModelSettings } from './catalog-sync.js'
 import { partitionRefreshModels } from './model-refresh.js'
 import { TerminalNetwork, type NetworkConfig } from './terminal-url.js'
 import { DEFAULT_API_DOMAIN, type NetworkOptions } from './network-options.js'
@@ -59,6 +60,8 @@ function envScopes(): string[] {
 
 /** User-configurable ZenMux OAuth deployment values. */
 export interface Config extends Partial<NetworkOptions> {
+  /** Last successful model sync for this profile, in milliseconds since the epoch. */
+  lastModelRefreshAt?: number
   /** ZenMux OAuth authorization-server origin. */
   oauthOrigin: string
   /** Registered ZenMux public OAuth client id. */
@@ -83,10 +86,13 @@ export interface Config extends Partial<NetworkOptions> {
   refreshSkewMs: number
 }
 
-type RuntimeConfig = Omit<Config, keyof NetworkOptions> & NetworkConfig
+type RuntimeConfig = Omit<Config, keyof NetworkOptions | 'lastModelRefreshAt'> & NetworkConfig & {
+  readonly lastModelRefreshAt: Volatile<number>
+}
 
 /** Validated Cordis configuration. */
 export const Config: z<Config, RuntimeConfig> = z.object({
+  lastModelRefreshAt: z.number().min(0).default(0).volatile(),
   apiDomain: z.string().default(DEFAULT_API_DOMAIN).volatile(),
   proxyMode: z.union(['inherit', 'direct', 'manual']).default('inherit').volatile(),
   manualProxyUrl: z.string().default('').volatile(),
@@ -173,6 +179,7 @@ function resolveConfig(config: RuntimeConfig): ResolvedConfig {
   }
   return Object.freeze({
     network: new TerminalNetwork(config),
+    lastModelRefreshAt: config.lastModelRefreshAt,
     oauthOrigin: oauthUrl.origin,
     clientId: config.clientId,
     scopes,
@@ -213,10 +220,6 @@ const OAUTH_RESPONSE_LIMIT: ResponseLimit = {
 const MODEL_CATALOG_RESPONSE_LIMIT: ResponseLimit = {
   bytes: MAX_MODEL_CATALOG_JSON_BYTES,
   subject: 'ZenMux model catalog response',
-}
-
-interface ModelSettings {
-  update(ns: string, patch: object): Promise<void>
 }
 
 /** Create the explicitly configured or environment-inherited OAuth proxy transport. */
@@ -402,7 +405,10 @@ class ZenMuxOAuthController {
   private pending: PendingLogin | undefined
   private queueTail: Promise<void> = Promise.resolve()
   private tokenSet: StoredTokenSet | undefined
-  private modelSettings: ModelSettings | undefined
+  readonly catalogs = new CatalogSync(
+    () => this.loadModels(),
+    message => this.ctx.logger.warn(message),
+  )
   private readonly resolveCredential: (ref: CredentialRef) => Promise<ResolvedCredential | undefined>
 
   /** @param ctx - injected command and credential services. @param config - resolved deployment values. */
@@ -417,6 +423,7 @@ class ZenMuxOAuthController {
     if (hit === undefined) return
     this.tokenSet = parseStoredTokenSet(hit.value)
     await this.repairMirror(this.tokenSet)
+    this.catalogs.signedIn(this.config.lastModelRefreshAt.get())
   }
 
   /** Refresh the OAuth access token at the credential's per-operation resolution seam. */
@@ -429,14 +436,6 @@ class ZenMuxOAuthController {
     provider.resolve = resolve
     return () => {
       if (provider.resolve === resolve) provider.resolve = this.resolveCredential
-    }
-  }
-
-  /** Attach DSH's optional settings service only from a correctly injected child context. */
-  installModelSettings(settings: ModelSettings): () => void {
-    this.modelSettings = settings
-    return () => {
-      if (this.modelSettings === settings) this.modelSettings = undefined
     }
   }
 
@@ -472,7 +471,7 @@ class ZenMuxOAuthController {
     }
     if (input === 'models refresh') {
       try {
-        return { kind: 'success', text: await this.refreshModels() }
+        return { kind: 'success', text: await this.catalogs.refresh() }
       } catch (error) {
         return { kind: 'error', text: error instanceof Error ? error.message : 'ZenMux model refresh failed.' }
       }
@@ -480,11 +479,7 @@ class ZenMuxOAuthController {
     return { kind: 'error', text: 'Usage: /zenmux [login|status|logout|models refresh]' }
   }
 
-  private async refreshModels(): Promise<string> {
-    const settings = this.modelSettings
-    if (settings === undefined) {
-      throw new Error('DSH settings service is unavailable; restart DSH and try again.')
-    }
+  private async loadModels() {
     await this.ensureFreshAccessToken()
     const credential = await this.resolveCredential(this.config.accessTokenRef)
     if (credential?.value === undefined) throw new Error('ZenMux is not connected. Run /zenmux login first.')
@@ -506,26 +501,16 @@ class ZenMuxOAuthController {
     if (!openaiResponse.ok || !anthropicResponse.ok) {
       throw new Error(`ZenMux model listing failed (OpenAI HTTP ${openaiResponse.status}, Anthropic HTTP ${anthropicResponse.status}).`)
     }
-    const partition = partitionRefreshModels(
+    return partitionRefreshModels(
       JSON.parse(await openaiResponse.text()) as unknown,
       JSON.parse(await anthropicResponse.text()) as unknown,
     )
-    if (partition.anthropicModels.length === 0 || partition.openaiOnlyModels.length === 0) {
-      throw new Error('ZenMux model listing returned no usable models; keeping the existing configuration.')
-    }
-    // DSH 0.3 owns one live settings entry per provider row.
-    await settings.update('zenmux-anthropic', { models: partition.anthropicModels })
-    try {
-      await settings.update('zenmux-openai', { models: partition.openaiOnlyModels })
-    } catch {
-      throw new Error('ZenMux Anthropic models refreshed, but the OpenAI update failed. Run /zenmux models refresh again.')
-    }
-    return `ZenMux models refreshed: ${partition.anthropicModels.length} Anthropic + ${partition.openaiOnlyModels.length} OpenAI-only.`
   }
 
   /** Stop admission, close the loopback listener, abort I/O, and await token mutations. */
   async dispose(): Promise<void> {
     this.lifetime.abort(new Error('zenmux disposed'))
+    await this.catalogs.dispose()
     await this.stopPending()
     await this.queueTail
     this.config.network.close()
@@ -652,6 +637,7 @@ class ZenMuxOAuthController {
         await this.commitTokenResponse(token, token.refreshToken)
       })
       completionPage(response, this.config)
+      this.catalogs.signedIn()
     } catch {
       this.ctx.logger.warn('zenmux: authorization-code exchange failed')
       callbackPage(response, 502, 'ZenMux login failed', 'The authorization code could not be exchanged. Return to DeepSeek Harness and try again.')
@@ -740,6 +726,7 @@ class ZenMuxOAuthController {
 
   /** Revoke remotely when possible, then remove only this plugin's local mirror. */
   private async logout(): Promise<string | undefined> {
+    this.catalogs.signedOut()
     await this.stopPending()
     const current = this.tokenSet
     let warning: string | undefined
@@ -855,7 +842,7 @@ export async function apply(ctx: Context, config: RuntimeConfig): Promise<void> 
   await controller.start()
   ctx.inject(['settings'], (settingsCtx) => {
     const injected = settingsCtx as Context & { readonly settings: ModelSettings }
-    const uninstall = controller.installModelSettings(injected.settings)
+    const uninstall = controller.catalogs.attach(injected.settings)
     settingsCtx.effect(() => uninstall, 'zenmux.model-settings')
   })
   ctx.inject(['llm'], (llmCtx) => {

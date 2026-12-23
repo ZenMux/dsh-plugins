@@ -22,12 +22,877 @@
           high: 10240
         models:
           # zenmux-anthropic-model-catalog:start
+          - id: 'anthropic/claude-opus-5.6'
+            name: 'Anthropic: Claude Opus 5.6'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'anthropic/claude-sonnet-5.6'
+            name: 'Anthropic: Claude Sonnet 5.6'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'meituan/longcat-2.6-flash-preview'
+            name: 'Meituan: LongCat-2.6-Flash-Preview'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'google/gemini-helium'
+            name: 'Google: Gemini Helium'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'mistralai/mistral-5-flash'
+            name: 'Mistral: Mistral 5 Flash'
+            contextWindow: 256000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'mistralai/mistral-5-nano'
+            name: 'Mistral: Mistral 5 Nano'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'bytedance/doubao-seed-evolving'
+            name: 'ByteDance: Doubao-Seed-Evolving'
+            contextWindow: 256000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'bytedance/doubao-seed-2.2-turbo'
+            name: 'ByteDance: Doubao-Seed-2.2-Turbo'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'bytedance/coze-2.2-turbo'
+            name: 'ByteDance: Coze-2.2-Turbo'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'sakana/fugu-max-v2'
+            name: 'SakanaAI: Fugu Max v2.0'
+            contextWindow: 1000000
+            input:
+              - text
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'deepseek/deepseek-v4.1-flash'
+            name: 'DeepSeek: DeepSeek V4.1 Flash 1214'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'minimax/minimax-m4-highspeed'
+            name: 'MiniMax: MiniMax-M4-Highspeed'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'openai/gpt-6.3-astra'
+            name: 'OpenAI: GPT-6.3 Astra'
+            contextWindow: 1050000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'baidu/unlimited-svg'
+            name: 'Baidu: Unlimited-SVG'
+            contextWindow: 32768
+            input:
+              - text
+              - image
+          - id: 'meta/muse-ember-1.1'
+            name: 'Meta: Muse Ember 1.1'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'inclusionai/ling-3.2-air'
+            name: 'inclusionAI: Ling-3.2-Air'
+            contextWindow: 262144
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'minimax/minimax-m4'
+            name: 'MiniMax: MiniMax M4'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'qwen/qwen4-35b-a3b'
+            name: 'Qwen: Qwen4-35B-A3B'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'z-ai/glm-5.4'
+            name: 'Z.AI: GLM 5.4'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'stepfun/step-5'
+            name: 'StepFun: Step 5'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'inclusionai/lingsante-3.1-air-vl'
+            name: 'inclusionAI: LingSante-3.1-air-VL'
+            contextWindow: 262144
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'google/gemini-4-neon'
+            name: 'Google: Gemini 4 Neon'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'openai/gpt-6.2-astra'
+            name: 'OpenAI: GPT-6.2 Astra'
+            contextWindow: 1050000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'openai/gpt-6.2-sol'
+            name: 'OpenAI: GPT-6.2 Sol'
+            contextWindow: 1050000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'tencent/hy4-flash'
+            name: 'Tencent: Hy4 Flash'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'qwen/qwen4-max'
+            name: 'Qwen: Qwen4-Max'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'google/gemini-4-hydrogen'
+            name: 'Google: Gemini 4 Hydrogen'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'google/gemini-4-carbon'
+            name: 'Google: Gemini 4 Carbon'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'baidu/ernie-5.5-flash-preview'
+            name: 'Baidu: ERNIE-5.5-Flash-Preview'
+            contextWindow: 1000000
+            input:
+              - text
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'anthropic/claude-fable-5.2'
+            name: 'Anthropic: Claude Fable 5.2'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'inclusionai/ling-3.2-flash'
+            name: 'inclusionAI: Ling-3.2-Flash'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'tencent/hy4'
+            name: 'Tencent: Hy4'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'meituan/longcat-2.5'
+            name: 'Meituan: LongCat-2.5'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'openai/gpt-6.1-terra'
+            name: 'OpenAI: GPT-6.1 Terra'
+            contextWindow: 1050000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'moonshotai/kimi-k3.1-pro-highspeed'
+            name: 'MoonshotAI: Kimi K3.1 Pro Highspeed'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'moonshotai/kimi-k3.1-pro'
+            name: 'MoonshotAI: Kimi K3.1 Pro'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'minimax/minimax-m3.1-flash'
+            name: 'MiniMax: MiniMax M3.1-Flash'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'atria-asi/atria-dawn'
+            name: 'Atria: Atria Dawn'
+            contextWindow: 524288
+            input:
+              - text
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'google/gemini-4-argon'
+            name: 'Google: Gemini 4 Argon'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'meta/muse-wonder-1.0'
+            name: 'Meta: Muse Wonder'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'mistralai/mistral-large-4'
+            name: 'Mistral: Mistral Large 4'
+            contextWindow: 256000
+            input:
+              - text
+              - image
+          - id: 'anthropic/claude-haiku-5.5'
+            name: 'Anthropic: Claude Haiku 5.5'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'inclusionai/ling-3.1-flash'
+            name: 'inclusionAI: Ling-3.1-flash'
+            contextWindow: 262144
+            input:
+              - text
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'openai/gpt-6.1-sol'
+            name: 'OpenAI: GPT-6.1 Sol'
+            contextWindow: 1050000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'qwen/qwen3.8-omni-flash'
+            name: 'Qwen: Qwen3.8-Omni-Flash'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'anthropic/claude-sonnet-5.5'
+            name: 'Anthropic: Claude Sonnet 5.5'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'openai/gpt-6-luna'
+            name: 'OpenAI: GPT-6 Luna'
+            contextWindow: 1050000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'openai/gpt-6-sol'
+            name: 'OpenAI: GPT-6 Sol'
+            contextWindow: 1050000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'z-ai/glm-5.3-prime'
+            name: 'Z.AI: GLM 5.3 Prime'
+            contextWindow: 1000000
+            input:
+              - text
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'anthropic/claude-opus-5.5'
+            name: 'Anthropic: Claude Opus 5.5'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'xiaomi/mimo-v2.6-pro-ultraspeed'
+            name: 'Xiaomi: MiMo-V2.6-Pro-UltraSpeed'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'xiaomi/mimo-v2.6-flash'
+            name: 'Xiaomi: MiMo-V2.6-Flash'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'xiaomi/mimo-v2.6-pro'
+            name: 'Xiaomi: MiMo-V2.6-Pro'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'x-ai/grok-4.7'
+            name: 'xAI: Grok 4.7'
+            contextWindow: 500000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'stepfun/step-5-preview'
+            name: 'StepFun: Step 5 Preview'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'z-ai/glm-5.3-flashx'
+            name: 'Z.AI: GLM 5.3 FlashX'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'inclusionai/ling-3.0-flash-vl'
+            name: 'inclusionAI: Ling-3.0-flash-VL'
+            contextWindow: 262144
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'moonshotai/kimi-k2.8-preview'
+            name: 'MoonshotAI: Kimi K2.8 Preview'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'sakana/fugu-ultra-v2'
+            name: 'SakanaAI:Fugu Ultra v2'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'openai/gpt-6-astra'
+            name: 'OpenAI: GPT-6 Astra'
+            contextWindow: 1050000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'inclusionai/ling-3.0-flash-sante'
+            name: 'inclusionAI: Ling-3.0-flash-Sante'
+            contextWindow: 262144
+            input:
+              - text
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'meta/muse-spark-1.3'
+            name: 'Meta: Muse Spark 1.3'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'google/gemini-3.8-flash'
+            name: 'Google: Gemini 3.8 Flash'
+            contextWindow: 1048576
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'qwen/qwen3.8-max-0902'
+            name: 'Qwen: Qwen3.8-Max-0902'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'anthropic/claude-fable-5.1'
+            name: 'Anthropic: Claude Fable 5.1'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'tencent/hy4-preview'
+            name: 'Tencent: Hy4 Preview'
+            contextWindow: 1048576
+            input:
+              - text
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'qwen/qwen3.8-flash'
+            name: 'Qwen: Qwen3.8-Flash'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'inclusionai/ling-3.0-flash-fin'
+            name: 'inclusionAI: Ling-3.0-flash-Fin'
+            contextWindow: 262144
+            input:
+              - text
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'z-ai/glm-5.3-flash'
+            name: 'Z.AI: GLM 5.3 Flash'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'qwen/qwen3.8-27b'
+            name: 'Qwen: Qwen3.8-27B'
+            contextWindow: 1000000
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'mindai/macaron-v1-tall'
+            name: 'Mind Lab: Macaron V1 Tall'
+            contextWindow: 256000
+            input:
+              - text
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'mindai/macaron-v1-venti'
+            name: 'Mind Lab: Macaron V1 Venti'
+            contextWindow: 1000000
+            input:
+              - text
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'dots-studio/dots3-note-prev'
+            name: 'Dots Studio: Dots3-Note Preview (Free)'
+            contextWindow: 393100
+            input:
+              - text
+              - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
           - id: 'google/gemini-3.7-flash'
             name: 'Google: Gemini 3.7 Flash'
             contextWindow: 1048576
             input:
               - text
               - image
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: 'z-ai/glm-5.3'
+            name: 'Z.AI: GLM 5.3'
+            contextWindow: 1000000
+            input:
+              - text
             reasoningEfforts:
               'off': null
               minimal: minimal
@@ -46,6 +911,17 @@
               low: low
               medium: medium
               high: high
+          - id: 'qwen/qwen3.8-2.4t-a95b'
+            name: 'Qwen: Qwen3.8-2.4T-A95B'
+            contextWindow: 1000000
+            input:
+              - text
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
           - id: 'deepseek/deepseek-v4-pro'
             name: 'DeepSeek: DeepSeek V4 Pro 0813'
             contextWindow: 1000000
@@ -58,31 +934,8 @@
               medium: medium
               high: high
           - id: 'sapiens-ai/agnes-2.5-flash'
-            name: 'Sapiens AI: Agnes-2.5-Flash'
+            name: 'Sapiens AI: Agnes 2.5 Flash'
             contextWindow: 524288
-            input:
-              - text
-              - image
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'inclusionai/ling-3.0-tiny'
-            name: 'inclusionAI: Ling-3.0-tiny'
-            contextWindow: 262144
-            input:
-              - text
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'meta/muse-spark-1.2'
-            name: 'Meta: Muse Spark 1.2'
-            contextWindow: 1048576
             input:
               - text
               - image
@@ -105,22 +958,11 @@
               medium: medium
               high: high
           - id: 'sapiens-ai/agnes-2.5-pro'
-            name: 'Sapiens AI: Agnes-2.5-Pro'
+            name: 'Sapiens AI: Agnes 2.5 Pro'
             contextWindow: 1048576
             input:
               - text
               - image
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'deepseek/deepseek-v4-flash-free'
-            name: 'DeepSeek: DeepSeek V4 Flash 0731 (Free)'
-            contextWindow: 1000000
-            input:
-              - text
             reasoningEfforts:
               'off': null
               minimal: minimal
@@ -132,12 +974,6 @@
             contextWindow: 1000000
             input:
               - text
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
           - id: 'qwen/qwen3.7-flash'
             name: 'Qwen: Qwen3.7-Flash'
             contextWindow: 1000000
@@ -269,16 +1105,6 @@
               low: low
               medium: medium
               high: high
-          - id: 'kuaishou/kat-coder-air-v2.5'
-            name: 'KwaiKAT: KAT-Coder-Air-V2.5'
-            contextWindow: 256000
-            input:
-              - text
-          - id: 'kuaishou/kat-coder-pro-v2.5'
-            name: 'KwaiKAT: KAT-Coder-Pro-V2.5'
-            contextWindow: 256000
-            input:
-              - text
           - id: 'tencent/hy3'
             name: 'Tencent: Hy3'
             contextWindow: 262144
@@ -295,12 +1121,6 @@
             contextWindow: 1000000
             input:
               - text
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
           - id: 'anthropic/claude-sonnet-5'
             name: 'Anthropic: Claude Sonnet 5'
             contextWindow: 1000000
@@ -327,18 +1147,6 @@
               high: high
           - id: 'bytedance/doubao-seed-2.1-pro'
             name: 'ByteDance: Doubao-Seed-2.1-pro'
-            contextWindow: 256000
-            input:
-              - text
-              - image
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'bytedance/doubao-seed-evolving'
-            name: 'ByteDance: Doubao-Seed-Evolving'
             contextWindow: 256000
             input:
               - text
@@ -456,29 +1264,11 @@
               low: low
               medium: medium
               high: high
-          - id: 'x-ai/grok-build-0.1'
-            name: 'xAI: Grok Build 0.1'
-            contextWindow: 256000
-            input:
-              - text
-              - image
           - id: 'qwen/qwen3.7-max'
             name: 'Qwen: Qwen3.7-Max'
             contextWindow: 1000000
             input:
               - text
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'sapiens-ai/agnes-2.0-flash'
-            name: 'Sapiens AI: Agnes-2.0-Flash'
-            contextWindow: 256000
-            input:
-              - text
-              - image
             reasoningEfforts:
               'off': null
               minimal: minimal
@@ -491,17 +1281,6 @@
             input:
               - text
               - image
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'inclusionai/ring-2.6-1t'
-            name: 'inclusionAI: Ring-2.6-1T'
-            contextWindow: 262144
-            input:
-              - text
             reasoningEfforts:
               'off': null
               minimal: minimal
@@ -549,17 +1328,6 @@
               low: low
               medium: medium
               high: high
-          - id: 'qwen/qwen3.6-max-preview'
-            name: 'Qwen: Qwen3.6 Max Preview'
-            contextWindow: 262144
-            input:
-              - text
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
           - id: 'openai/gpt-5.5-pro'
             name: 'OpenAI: GPT-5.5 Pro'
             contextWindow: 1050000
@@ -584,50 +1352,6 @@
               low: low
               medium: medium
               high: high
-          - id: 'inclusionai/ling-2.6-1t'
-            name: 'inclusionAI: Ling-2.6-1T'
-            contextWindow: 262144
-            input:
-              - text
-          - id: 'xiaomi/mimo-v2.5-pro'
-            name: 'Xiaomi: MiMo-V2.5-Pro'
-            contextWindow: 1048576
-            input:
-              - text
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'tencent/hy3-preview'
-            name: 'Tencent: Hy3 preview'
-            contextWindow: 262144
-            input:
-              - text
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'xiaomi/mimo-v2.5'
-            name: 'Xiaomi: MiMo-V2.5'
-            contextWindow: 1048576
-            input:
-              - text
-              - image
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'inclusionai/ling-2.6-flash'
-            name: 'inclusionAI: Ling-2.6-flash'
-            contextWindow: 128000
-            input:
-              - text
           - id: 'moonshotai/kimi-k2.6'
             name: 'MoonshotAI: Kimi K2.6'
             contextWindow: 262144
@@ -693,11 +1417,6 @@
               low: low
               medium: medium
               high: high
-          - id: 'kuaishou/kat-coder-pro-v2'
-            name: 'KwaiKAT: KAT-Coder-Pro-V2'
-            contextWindow: 256000
-            input:
-              - text
           - id: 'minimax/minimax-m2.7'
             name: 'MiniMax: MiniMax M2.7'
             contextWindow: 204800
@@ -791,12 +1510,6 @@
               low: low
               medium: medium
               high: high
-          - id: 'openai/gpt-5.3-chat'
-            name: 'OpenAI: GPT-5.3 Chat'
-            contextWindow: 128000
-            input:
-              - text
-              - image
           - id: 'qwen/qwen3.5-flash'
             name: 'Qwen: Qwen3.5-Flash'
             contextWindow: 1024000
@@ -921,6 +1634,12 @@
             contextWindow: 204800
             input:
               - text
+            reasoningEfforts:
+              'off': null
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
           - id: 'z-ai/glm-5'
             name: 'Z.AI: GLM 5'
             contextWindow: 200000
@@ -961,41 +1680,6 @@
             contextWindow: 256000
             input:
               - text
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'moonshotai/kimi-k2.5'
-            name: 'MoonshotAI: Kimi K2.5'
-            contextWindow: 262144
-            input:
-              - text
-              - image
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'qwen/qwen3-max'
-            name: 'Qwen: Qwen3-Max-Thinking'
-            contextWindow: 256000
-            input:
-              - text
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'baidu/ernie-5.0-thinking-preview'
-            name: 'Baidu: ERNIE 5.0'
-            contextWindow: 128000
-            input:
-              - text
-              - image
             reasoningEfforts:
               'off': null
               minimal: minimal
@@ -1177,24 +1861,6 @@
             input:
               - text
               - image
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'openai/gpt-5.1-chat'
-            name: 'OpenAI: GPT-5.1 Chat'
-            contextWindow: 128000
-            input:
-              - text
-              - image
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
           - id: 'openai/gpt-5.1-codex-mini'
             name: 'OpenAI: GPT-5.1-Codex-Mini'
             contextWindow: 400000
@@ -1253,29 +1919,6 @@
               low: low
               medium: medium
               high: high
-          - id: 'anthropic/claude-sonnet-4.5'
-            name: 'Anthropic: Claude Sonnet 4.5'
-            contextWindow: 1000000
-            input:
-              - text
-              - image
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'deepseek/deepseek-v3.2-exp'
-            name: 'DeepSeek: DeepSeek-V3.2-Exp'
-            contextWindow: 163840
-            input:
-              - text
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
           - id: 'openai/gpt-5-codex'
             name: 'OpenAI: GPT-5 Codex'
             contextWindow: 400000
@@ -1288,35 +1931,6 @@
               low: low
               medium: medium
               high: high
-          - id: 'baidu/ernie-x1.1-preview'
-            name: 'Baidu: ERNIE-X1.1-Preview'
-            contextWindow: 65536
-            input:
-              - text
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'openai/gpt-5'
-            name: 'OpenAI: GPT-5'
-            contextWindow: 400000
-            input:
-              - text
-              - image
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'anthropic/claude-opus-4.1'
-            name: 'Anthropic: Claude Opus 4.1'
-            contextWindow: 200000
-            input:
-              - text
-              - image
           - id: 'z-ai/glm-4.5-air'
             name: 'Z.AI: GLM 4.5 Air'
             contextWindow: 128000
@@ -1339,11 +1953,6 @@
               low: low
               medium: medium
               high: high
-          - id: 'qwen/qwen3-coder-plus'
-            name: 'Qwen: Qwen3-Coder-Plus'
-            contextWindow: 1000000
-            input:
-              - text
           - id: 'google/gemini-2.5-flash-lite'
             name: 'Google: Gemini 2.5 Flash Lite'
             contextWindow: 1048576
@@ -1359,42 +1968,6 @@
           - id: 'google/gemini-2.5-flash'
             name: 'Google: Gemini 2.5 Flash'
             contextWindow: 1048576
-            input:
-              - text
-              - image
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'google/gemini-2.5-pro'
-            name: 'Google: Gemini 2.5 Pro'
-            contextWindow: 1048576
-            input:
-              - text
-              - image
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'anthropic/claude-opus-4'
-            name: 'Anthropic: Claude Opus 4'
-            contextWindow: 200000
-            input:
-              - text
-              - image
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'anthropic/claude-sonnet-4'
-            name: 'Anthropic: Claude Sonnet 4'
-            contextWindow: 200000
             input:
               - text
               - image
@@ -1420,6 +1993,10 @@
           - text
         models:
           # zenmux-openai-model-catalog:start
+          - id: 'meta/muse-voice-transcribe-1.0'
+            name: 'Meta: Muse Voice Transcribe 1.0'
+            input:
+              - text
           - id: 'inclusionai/llada2.1-flash'
             name: 'inclusionAI: LLaDA2.1-flash'
             contextWindow: 32000
@@ -1430,24 +2007,6 @@
             contextWindow: 64000
             input:
               - text
-          - id: 'openai/gpt-image-1.5'
-            name: 'OpenAI: GPT-Image-1.5'
-            contextWindow: 10000
-            input:
-              - text
-              - image
-          - id: 'openai/gpt-5.2-chat'
-            name: 'OpenAI: GPT-5.2 Chat'
-            contextWindow: 128000
-            input:
-              - text
-              - image
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
           - id: 'bytedance/doubao-seed-code'
             name: 'ByteDance: Doubao-Seed-Code'
             contextWindow: 256000
@@ -1484,96 +2043,24 @@
               low: low
               medium: medium
               high: high
-          - id: 'deepseek/deepseek-chat-v3.1'
-            name: 'DeepSeek: DeepSeek V3.1'
-            contextWindow: 128000
+          - id: 'openai/gpt-5'
+            name: 'OpenAI: GPT-5'
+            contextWindow: 400000
             input:
               - text
+              - image
           - id: 'openai/gpt-5-nano'
             name: 'OpenAI: GPT-5 Nano'
             contextWindow: 400000
             input:
               - text
               - image
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
           - id: 'openai/gpt-5-mini'
             name: 'OpenAI: GPT-5 Mini'
             contextWindow: 400000
             input:
               - text
               - image
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'openai/gpt-5-chat'
-            name: 'OpenAI: GPT-5 Chat'
-            contextWindow: 128000
-            input:
-              - text
-              - image
-          - id: 'qwen/qwen3-235b-a22b-2507'
-            name: 'Qwen: Qwen3 235B A22B Instruct 2507'
-            contextWindow: 256000
-            input:
-              - text
-          - id: 'qwen/qwen3-235b-a22b-thinking-2507'
-            name: 'Qwen: Qwen3 235B A22B Thinking 2507'
-            contextWindow: 256000
-            input:
-              - text
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'qwen/qwen3-coder'
-            name: 'Qwen: Qwen3-Coder'
-            contextWindow: 256000
-            input:
-              - text
-          - id: 'deepseek/deepseek-r1-0528'
-            name: 'DeepSeek: DeepSeek R1 0528'
-            contextWindow: 64000
-            input:
-              - text
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'qwen/qwen3-14b'
-            name: 'Qwen: Qwen3-14B'
-            contextWindow: 32000
-            input:
-              - text
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
-          - id: 'openai/o4-mini'
-            name: 'OpenAI: o4 Mini'
-            contextWindow: 200000
-            input:
-              - text
-              - image
-            reasoningEfforts:
-              'off': null
-              minimal: minimal
-              low: low
-              medium: medium
-              high: high
           - id: 'openai/gpt-4.1-mini'
             name: 'OpenAI: GPT-4.1 Mini'
             contextWindow: 1047576
@@ -1592,17 +2079,6 @@
             input:
               - text
               - image
-          - id: 'meta/llama-4-scout-17b-16e-instruct'
-            name: 'Meta: Llama 4 Scout Instruct'
-            contextWindow: 131072
-            input:
-              - text
-              - image
-          - id: 'meta/llama-3.3-70b-instruct'
-            name: 'Meta: Llama 3.3 70B Instruct'
-            contextWindow: 128000
-            input:
-              - text
           - id: 'openai/gpt-4o-mini'
             name: 'OpenAI: GPT-4o-mini'
             contextWindow: 128000

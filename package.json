@@ -1,7 +1,7 @@
 {
   "name": "@zenmux/dsh-plugins",
   "description": "Use ZenMux models in DeepSeek Harness with OAuth login, model search, and protocol-aware routing",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": false,
   "type": "module",
   "license": "MIT",
@@ -41,7 +41,7 @@
     "sync:models": "node scripts/sync-zenmux-models.mjs",
     "check:models": "node scripts/sync-zenmux-models.mjs --check",
     "test": "pnpm run build && vitest run",
-    "prepack": "pnpm run clean && pnpm run build"
+    "prepack": "pnpm run sync:models && pnpm run clean && pnpm run build"
   },
   "dsh": {
     "bundle": {

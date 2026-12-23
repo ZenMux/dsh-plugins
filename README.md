@@ -7,9 +7,9 @@ Use ZenMux models in DeepSeek Harness (DSH) without copying an API key. Sign in 
 ## Features
 
 - Browser OAuth login with automatic token refresh.
-- 150 searchable text models in the current bundled catalog.
-- 126 models routed through Anthropic Messages with prompt-cache controls.
-- 24 OpenAI-only models routed through Chat Completions.
+- 185 searchable text models in the 0.3.2 release snapshot.
+- 171 models routed through Anthropic Messages with prompt-cache controls.
+- 14 OpenAI-only models routed through Chat Completions.
 - ZenMux inference requests carry `x-zenmux-session-id` when DSH supplies a session ID.
 - `/zenmux login`, `/zenmux status`, `/zenmux logout`, and `/zenmux models refresh` commands.
 
@@ -19,7 +19,7 @@ Check `dsh --version` or the Desktop app version before installing.
 
 | DeepSeek Harness | ZenMux plugin |
 | --- | --- |
-| 0.3.0-rc.4 and later 0.3.x releases | `@zenmux/dsh-plugins@0.3.1` |
+| 0.3.0-rc.4 and later 0.3.x releases | `@zenmux/dsh-plugins@0.3.2` |
 | 0.2.x from 0.2.0-rc.2 | `@zenmux/dsh-plugins@0.2.2` |
 
 DSH 0.3 registers two provider rows, `zenmux-anthropic` and `zenmux-openai`. If you previously customized the ZenMux entries under `llm-pi-ai.providers`, review the corresponding cards in **Settings → Models** after upgrading. The new rows take precedence over those older entries. The provider IDs and OAuth credential references stay the same.
@@ -31,13 +31,13 @@ The examples pin the verified release. Immediately after publication, pnpm’s m
 In Desktop, open **Plugins → Add plugin → Install third-party plugin** and enter:
 
 ```text
-@zenmux/dsh-plugins@0.3.1
+@zenmux/dsh-plugins@0.3.2
 ```
 
 For the Web profile, fully stop the running DSH process and install from the command line:
 
 ```sh
-dsh plugin --profile web add @zenmux/dsh-plugins@0.3.1
+dsh plugin --profile web add @zenmux/dsh-plugins@0.3.2
 dsh web
 ```
 
@@ -71,7 +71,7 @@ The first eligible Anthropic request can create a prompt cache. Later requests w
 Quit the running DSH process, update the plugin, then restart DSH:
 
 ```sh
-dsh plugin --profile web add @zenmux/dsh-plugins@0.3.1
+dsh plugin --profile web add @zenmux/dsh-plugins@0.3.2
 dsh web
 ```
 
@@ -81,7 +81,9 @@ Confirm the installed version with:
 dsh plugin --profile web list --depth 0
 ```
 
-To refresh the ZenMux model catalog in the active DSH profile, run
+After a successful OAuth login, the plugin refreshes the catalog in the background. Each signed-in profile checks again every 24 hours. On startup, an overdue profile or one without a previous sync time refreshes once. A failed download keeps the last working lists and does not interrupt login.
+
+To refresh immediately, run
 
 ```text
 /zenmux models refresh
@@ -110,6 +112,8 @@ pnpm install
 pnpm test
 ```
 
-Model catalogs are release snapshots generated from ZenMux's OpenAI and Anthropic model-list endpoints. Source and issue tracking live at [ZenMux/dsh-plugins](https://github.com/ZenMux/dsh-plugins).
+Before packaging, `prepack` runs `pnpm sync:models` against the public OpenAI and Anthropic listings. Packaging stops if either fetch fails, an entry is invalid or a model group would be empty. Run `pnpm check:models` to compare the bundled snapshot with the live catalog without modifying it.
+
+Source and issue tracking live at [ZenMux/dsh-plugins](https://github.com/ZenMux/dsh-plugins).
 
 MIT License

@@ -2,6 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { partitionRefreshModels } from '../src/model-refresh.js'
 
 describe('partitionRefreshModels', () => {
+  it('rejects malformed catalog entries instead of publishing an incomplete list', () => {
+    const valid = { id: 'shared', output_modalities: ['text'] }
+    for (const row of [null, {}, { id: 'bad' }, { ...valid, output_modalities: [] },
+      { ...valid, output_modalities: ['text', null] }, { ...valid, id: 'bad\nentry' }]) {
+      expect(() => partitionRefreshModels({ data: [valid, row] }, { data: [valid] })).toThrow()
+    }
+  })
+
   it('keeps text models and removes Anthropic duplicates from OpenAI', () => {
     const result = partitionRefreshModels(
       { data: [

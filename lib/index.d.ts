@@ -5,7 +5,7 @@
  * by the existing OpenAI-compatible LLM adapter.
  * @module @zenmux/dsh-plugins
  */
-import type { Context } from '@deepseek-ai/cordis';
+import type { Context, Volatile } from '@deepseek-ai/cordis';
 import z from '@deepseek-ai/schemastery';
 import { type NetworkConfig } from './terminal-url.js';
 import { type NetworkOptions } from './network-options.js';
@@ -15,6 +15,8 @@ export declare const name = "zenmux";
 export declare const inject: string[];
 /** User-configurable ZenMux OAuth deployment values. */
 export interface Config extends Partial<NetworkOptions> {
+    /** Last successful model sync for this profile, in milliseconds since the epoch. */
+    lastModelRefreshAt?: number;
     /** ZenMux OAuth authorization-server origin. */
     oauthOrigin: string;
     /** Registered ZenMux public OAuth client id. */
@@ -38,7 +40,9 @@ export interface Config extends Partial<NetworkOptions> {
     /** Refresh this long before the access-token expiry. */
     refreshSkewMs: number;
 }
-type RuntimeConfig = Omit<Config, keyof NetworkOptions> & NetworkConfig;
+type RuntimeConfig = Omit<Config, keyof NetworkOptions | 'lastModelRefreshAt'> & NetworkConfig & {
+    readonly lastModelRefreshAt: Volatile<number>;
+};
 /** Validated Cordis configuration. */
 export declare const Config: z<Config, RuntimeConfig>;
 /**

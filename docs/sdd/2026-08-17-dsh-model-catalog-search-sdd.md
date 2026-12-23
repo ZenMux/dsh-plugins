@@ -15,7 +15,7 @@ The ZenMux DSH bundle originally exposed only two manually declared DeepSeek mod
 ## Non-goals
 
 - Route embedding, image-generation, or transcription models through DSH's language-model seam.
-- Fetch and mutate the model catalog during DSH startup.
+- Block DSH startup on a live catalog request. Background synchronization is described in the [runtime refresh design](2026-08-27-dsh-zenmux-runtime-model-refresh-sdd.md).
 - Replace DSH's `/model` command popup or Settings model-discovery workflow.
 - Change OAuth scopes, token storage, refresh, or logout behavior.
 
@@ -41,7 +41,7 @@ The `zenmux` route keeps the `ZenMux · Anthropic` display name, `anthropic-mess
 
 ## Control Flow
 
-1. Before release, `pnpm sync:models` fetches the OpenAI and Anthropic model listings.
+1. The package prepack hook runs `pnpm sync:models` before building. It fetches both public listings, rejects malformed or empty groups, and replaces both generated blocks via a single rename. Any failure stops packaging.
 2. The generator validates both `data` arrays, selects text-output entries, assigns shared IDs to Anthropic, and assigns only the remainder to OpenAI.
 3. DSH Loader merges both generated routes into the pi-ai adapter. Anthropic requests receive native prompt caching and thinking budgets; OpenAI-only models use Chat Completions.
 4. The bundle inserts two `@deepseek-ai/dsh-llm-pi-ai/provider` rows. DSH exposes their models once credentials resolve. Its native selector owns search and selection. The 0.1 client replacement for `conversation.input.model` has been removed.
@@ -60,7 +60,7 @@ The `zenmux` route keeps the `ZenMux · Anthropic` display name, `anthropic-mess
 - Run `pnpm check:models` against both live endpoints.
 - Run `pnpm test` for TypeScript build, OAuth regression coverage, loader composition, catalog generation, and search filtering.
 - Pack and install the local artifact into the DSH Web profile.
-- Verify the Host publishes 126 Anthropic and 24 OpenAI-only models, Fable 5 appears only under Anthropic, and search/selection still use the shared directory.
+- Compare the packaged IDs, order and metadata to both source listings. Require two nonempty, disjoint groups and test search and selection without pinning live IDs or counts.
 
 ## Rollout / Backward Compatibility
 

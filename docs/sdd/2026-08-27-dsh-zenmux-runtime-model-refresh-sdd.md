@@ -1,38 +1,20 @@
-# DSH ZenMux Runtime Model Refresh
+# DSH ZenMux runtime model refresh
 
-## Background / Problem
+## Problem and scope
 
-The plugin's bundled catalog is a release snapshot, so newly published ZenMux models are absent until a plugin release. DSH's generic discovery reads only OpenAI-compatible routes and cannot refresh the Anthropic route.
+The plugin ships a text-model snapshot. Newly published models should become available to signed-in users without a plugin update or a manual command. Refresh must not delay OAuth completion, clear a working catalog after a failed request, or change unrelated providers, credentials or network settings.
 
-## Goals
+## Flow and storage
 
-- Add `/zenmux models refresh` to fetch both ZenMux model listings with the current OAuth token.
-- Persist both model arrays through DSH settings with live updates.
-- Keep the existing configuration when either listing fails or returns no usable models.
+- In `src/index.ts`, a successful interactive callback persists credentials, completes the browser response and schedules a background sync outside the token writer. An ordinary access-token renewal does not trigger another sync. The two listing requests use the existing authenticated ZenMux network configuration, timeout and 4 MiB response limit.
+- `src/catalog-sync.ts` starts when both an OAuth session and DSH settings are present. A restored session waits until 24 hours after the last successful refresh. Missing, overdue or future timestamps cause one immediate check. An interactive login always refreshes. Only a successful pair advances `zenmux.lastModelRefreshAt`, a live profile field in epoch milliseconds. If that bookkeeping write fails, the new models remain active and the current process still keeps its schedule.
+- Manual `/zenmux models refresh` shares the in-flight operation, including support for a separately configured access key. Concurrent calls share one result. A failed scheduled check retries the next day while running. A failed manual request leaves an earlier pending deadline intact. Logout, settings detachment and disposal invalidate outstanding work before it can publish to a different login. Timers are unreferenced and canceled on teardown.
+- `src/model-refresh.ts` validates both payloads and selects text outputs. Anthropic takes shared IDs. Both groups must be nonempty. The dedicated DSH rows preserve the `zenmux` and `zenmux-models` provider IDs and their environment-based URLs. Only changed model arrays are written.
 
-## Non-goals
+## Failure handling
 
-- Direct mutation of the active pi-ai adapter.
-- Changing OAuth scopes or exposing credentials in command output.
-- Refreshing arbitrary non-ZenMux providers.
+A bad HTTP status, invalid JSON, malformed entry, timeout, missing provider or empty group prevents both writes. Settings supports one row per edit. Before changing anything, snapshot both rows with their revisions. Write `zenmux-anthropic` then `zenmux-openai` with revision checks. If the second edit fails, restore the old Anthropic models or remove its override if the old list was inherited. A conflicting newer edit or failed restoration is reported and never counted as success. This cannot provide a cross-file transaction in case of a process crash or a second storage failure.
 
-## Affected files
+## Validation and rollout
 
-- `src/model-refresh.ts`: validates and partitions OpenAI and Anthropic listing payloads.
-- `src/index.ts`: authenticated refresh command, optional Cordis `settings` injection, and persistence.
-
-## Control flow and API
-
-The plugin attaches the settings service through `ctx.inject(['settings'], ...)` and retains only the injected service reference. The command refreshes the OAuth token, requests `/api/v1/models` and `/api/anthropic/v1/models`, filters text-output entries, removes duplicate Anthropic IDs from the OpenAI group, and verifies that both groups are nonempty. OAuth metadata and token responses retain the 64 KiB limit, while model-list responses use an independent 4 MiB limit. The command reports both counts.
-
-In DSH 0.3, writing the shared `llm-pi-ai` dictionary validates raw `!!js` URL expressions as objects and can fail even when the edit only changes models. A user override can also replace the entire dictionary. `cordis.patch.yml` now inserts a dedicated provider row for each route. Settings updates `models` on `zenmux-anthropic` (provider `zenmux`) and then `zenmux-openai` (provider `zenmux-models`). The profile editor preserves the URL expressions and applies both updates live. No shared provider dictionary is written.
-
-## Edge cases and validation
-
-Malformed responses, HTTP failures, missing authentication, empty groups, unavailable settings, and model listings over 4 MiB fail without writing. Tests also verify that an absent optional settings service returns the plugin error rather than triggering Cordis's `cannot get property without inject` guard, and that valid catalogs larger than the OAuth-only 64 KiB limit succeed.
-
-Each row write is independent. If the second write fails, the first remains applied and the command reports the partial update and retry action. Validate with a packed Web profile containing an unrelated provider. After refresh, check both model counts, the existing provider and the dynamic URLs in `cordis.patch.yml`.
-
-## Rollout / compatibility
-
-Existing static catalogs remain the fallback. Rows declared by the new bundle take precedence over older ZenMux dictionary entries. Review customized providers in Settings after upgrading. Existing credential references and provider IDs remain valid. No automatic migration of manual overrides is performed.
+Run the clock, rollback, OAuth, loader and catalog tests. Install the packed artifact in a temporary Web profile, log in via a mock server, and verify hot updates, manual refresh, restart catch-up, logout and preservation of unrelated settings. Simulate a refused second edit using a DSH overlay. Test the [prepack synchronization](2026-08-17-dsh-model-catalog-search-sdd.md) with both valid and invalid listings. Existing profiles require no manual migration. Profiles without an OAuth login still use the packaged or previously saved lists. No open migration questions.

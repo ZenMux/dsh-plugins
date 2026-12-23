@@ -36,6 +36,22 @@ describe('ZenMux /models catalog generation', () => {
   }
   const anthropicPayload = { data: [payload.data[0]] }
 
+  it('rejects an incomplete response even when some entries look usable', () => {
+    for (const invalid of [null, {}, { id: '  ', output_modalities: ['text'] }, { id: 'missing' },
+      { id: 'empty', output_modalities: [] }, { id: 'invalid', output_modalities: ['text', null] }]) {
+      expect(() => selectLanguageModels({ data: [payload.data[0], invalid] })).toThrow()
+    }
+    expect(() => selectLanguageModels({})).toThrow('data array')
+  })
+
+  it('preserves the first text entry per id and uses the runtime name fallback', () => {
+    const model = { id: 'fresh/model', display_name: ' ', name: ' Fresh ', output_modalities: ['text'] }
+    expect(selectLanguageModels({ data: [model, { ...model, name: 'Duplicate' }] })).toMatchObject([
+      { id: 'fresh/model', name: 'Fresh' },
+    ])
+    expect(() => renderCatalog(selectLanguageModels({ data: [{ ...model, name: 'Bad\nname' }] }))).toThrow('single-line')
+  })
+
   it('keeps only text-output models and maps DSH-supported input modalities', () => {
     expect(selectLanguageModels(payload)).toEqual([{
       id: 'openai/gpt-test',

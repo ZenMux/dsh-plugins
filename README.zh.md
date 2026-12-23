@@ -7,9 +7,9 @@
 ## 功能
 
 - 浏览器 OAuth 登录与自动 Token 刷新。
-- 当前随包目录包含 150 个可搜索的文本模型。
-- 126 个模型通过 Anthropic Messages 调用，并启用提示词缓存控制。
-- 24 个仅支持 OpenAI 的模型通过 Chat Completions 调用。
+- 0.3.2 随包快照包含 185 个可搜索的文本模型。
+- 171 个模型通过 Anthropic Messages 调用，并启用提示词缓存控制。
+- 14 个仅支持 OpenAI 的模型通过 Chat Completions 调用。
 - DSH 提供会话 ID 时，ZenMux 推理请求通过 `x-zenmux-session-id` 携带该 ID。
 - 提供 `/zenmux login`、`/zenmux status`、`/zenmux logout`、`/zenmux models refresh` 命令。
 
@@ -19,7 +19,7 @@
 
 | DeepSeek Harness | ZenMux 插件 |
 | --- | --- |
-| 0.3.0-rc.4 及后续 0.3.x 版本 | `@zenmux/dsh-plugins@0.3.1` |
+| 0.3.0-rc.4 及后续 0.3.x 版本 | `@zenmux/dsh-plugins@0.3.2` |
 | 0.2.0-rc.2 起的 0.2.x 版本 | `@zenmux/dsh-plugins@0.2.2` |
 
 DSH 0.3 将两组模型分别注册为 `zenmux-anthropic` 和 `zenmux-openai`。若之前自定义过 `llm-pi-ai.providers` 下的 ZenMux 配置，升级后请在「设置 → 模型」核对这两组配置。新配置优先于旧条目，供应商 ID 和 OAuth 凭据引用保持不变。
@@ -31,13 +31,13 @@ DSH 0.3 将两组模型分别注册为 `zenmux-anthropic` 和 `zenmux-openai`。
 在 Desktop 中打开**插件 → 添加插件 → 安装第三方插件**，填写：
 
 ```text
-@zenmux/dsh-plugins@0.3.1
+@zenmux/dsh-plugins@0.3.2
 ```
 
 使用 Web profile 时，先完全退出正在运行的 DSH，再通过命令行安装：
 
 ```sh
-dsh plugin --profile web add @zenmux/dsh-plugins@0.3.1
+dsh plugin --profile web add @zenmux/dsh-plugins@0.3.2
 dsh web
 ```
 
@@ -71,7 +71,7 @@ dsh web
 退出正在运行的 DSH，更新插件后重新启动：
 
 ```sh
-dsh plugin --profile web add @zenmux/dsh-plugins@0.3.1
+dsh plugin --profile web add @zenmux/dsh-plugins@0.3.2
 dsh web
 ```
 
@@ -81,7 +81,9 @@ dsh web
 dsh plugin --profile web list --depth 0
 ```
 
-在当前 DSH 配置中刷新 ZenMux 模型目录
+OAuth 登录成功后，插件会在后台刷新模型目录。已登录的 DSH 配置每 24 小时自动刷新一次。启动时若已到期，或升级后还没有刷新记录，会立即补刷一次。拉取失败会保留上次可用的列表，不影响登录。
+
+也可以随时手动刷新
 
 ```text
 /zenmux models refresh
@@ -110,6 +112,8 @@ pnpm install
 pnpm test
 ```
 
-模型目录是从 ZenMux 的 OpenAI 与 Anthropic 模型列表端点生成的发布快照。源码与问题追踪位于 [ZenMux/dsh-plugins](https://github.com/ZenMux/dsh-plugins)。
+打包前，`prepack` 会执行 `pnpm sync:models`，从 ZenMux 的 OpenAI 和 Anthropic 公共接口同步模型目录。任一请求失败、条目格式无效或分组为空时，打包会中止。执行 `pnpm check:models` 可对比随包快照与实时目录，不改动文件。
+
+源码与问题追踪位于 [ZenMux/dsh-plugins](https://github.com/ZenMux/dsh-plugins)。
 
 MIT License
