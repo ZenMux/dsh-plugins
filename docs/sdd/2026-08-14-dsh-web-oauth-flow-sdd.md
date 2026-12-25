@@ -10,7 +10,7 @@ The host command returns a ZenMux authorization URL, but DSH Web may not surface
 - Open a successful `/zenmux login` authorization URL in a separate browser tab.
 - Render a ZenMux-specific command card with a manual link when automatic popup handling is blocked.
 - Refresh a waiting login card to the connected state without writing status probes into the conversation log.
-- Prefer DSH's native Anthropic Messages route with prompt caching and selectable thinking levels.
+- Support protocol selection through the [DSH model catalog](2026-08-17-dsh-model-catalog-search-sdd.md).
 - Support deployment OAuth/API environment overrides without embedding a proxy or test endpoint.
 
 ## Non-goals
@@ -59,7 +59,7 @@ The host command includes its validated OAuth origin beside the authorization UR
 
 `tests/zenmux-oauth.spec.ts` checks the callback iframe and CSP for the default origin and a custom origin with a non-default port. Deployments overriding `oauthOrigin` must serve the completion page there. The callback URI and token exchange stay unchanged.
 
-Test alternate discovery with production metadata, foreign issuer and endpoint rejection, exchange, refresh, revocation, both catalogs and inference protocols, and requests outside ZenMux. Check that the global and plugin settings pages share the same value after reloading and that switching off restores the production transport. Existing profiles without this field default to disabled.
+Test alternate discovery with production metadata, foreign issuer and endpoint rejection, exchange, refresh, revocation, all three model groups and inference protocols, and requests outside ZenMux. Check that the global and plugin settings pages share the same value after reloading and that switching off restores the production transport. Existing profiles without this field default to disabled.
 
 Run unit, loader-composition, package, and browser tests locally. Install the packed artifact into a local DSH Web profile, restart DSH, confirm the client bundle appears in `window.__DSH_BOOT__`, execute `/zenmux login`, and verify a ZenMux authorization tab plus the manual-link fallback before committing or publishing.
 
@@ -69,4 +69,4 @@ Plugin 0.3.0 targets DSH `^0.3.0-rc.4`. Earlier 0.2.x installations should pin p
 
 The status route uses DSH's default peer authentication. Tests cover both a server without an authorizer and an authorized request. `tests/command-agent.ts` mounts in-memory session data with the split session store and projection services so Loader and OAuth tests dispatch commands with the 0.3 attachments argument.
 
-The two provider rows use the same OAuth mirror. Custom `accessTokenRef` values must also be configured as each row's `apiKeyEnv`. No credential migration is required.
+The three provider rows use the same OAuth mirror. Custom `accessTokenRef` values must also be configured as each row's `apiKeyEnv`. No credential migration is required.

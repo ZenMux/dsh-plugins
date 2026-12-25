@@ -19,7 +19,7 @@ import z from '@deepseek-ai/schemastery'
 import { HttpsProxyAgent } from 'https-proxy-agent'
 import { SocksProxyAgent } from 'socks-proxy-agent'
 import { CatalogSync, type ModelSettings } from './catalog-sync.js'
-import { partitionRefreshModels } from './model-refresh.js'
+import { partitionRefreshModels, RESPONSES_CATALOG_URL } from './model-refresh.js'
 import { TerminalNetwork, type NetworkConfig } from './terminal-url.js'
 import { DEFAULT_API_DOMAIN, type NetworkOptions } from './network-options.js'
 import { installZenMuxSessionHeader } from './session-header.js'
@@ -486,7 +486,7 @@ class ZenMuxOAuthController {
     const baseUrl = process.env.ZENMUX_API_BASE_URL?.trim() || 'https://zenmux.ai/api/v1'
     const anthropicBaseUrl = process.env.ZENMUX_ANTHROPIC_BASE_URL?.trim()
       || `${new URL(baseUrl).origin}/api/anthropic`
-    const [openaiResponse, anthropicResponse] = await Promise.all([
+    const [openaiResponse, anthropicResponse, responsesDirectory] = await Promise.all([
       this.fetch(
         `${baseUrl.replace(/\/+$/u, '')}/models`,
         { method: 'GET', headers: { Authorization: `Bearer ${credential.value}` } },
@@ -497,13 +497,16 @@ class ZenMuxOAuthController {
         { method: 'GET', headers: { Authorization: `Bearer ${credential.value}` } },
         MODEL_CATALOG_RESPONSE_LIMIT,
       ),
+      // This public directory belongs to the website. API-only gateways need not host it.
+      this.fetch(RESPONSES_CATALOG_URL, undefined, MODEL_CATALOG_RESPONSE_LIMIT),
     ])
-    if (!openaiResponse.ok || !anthropicResponse.ok) {
-      throw new Error(`ZenMux model listing failed (OpenAI HTTP ${openaiResponse.status}, Anthropic HTTP ${anthropicResponse.status}).`)
+    if (!openaiResponse.ok || !anthropicResponse.ok || !responsesDirectory.ok) {
+      throw new Error(`ZenMux model listing failed (OpenAI HTTP ${openaiResponse.status}, Anthropic HTTP ${anthropicResponse.status}, Responses HTTP ${responsesDirectory.status}).`)
     }
     return partitionRefreshModels(
       JSON.parse(await openaiResponse.text()) as unknown,
       JSON.parse(await anthropicResponse.text()) as unknown,
+      JSON.parse(await responsesDirectory.text()) as unknown,
     )
   }
 

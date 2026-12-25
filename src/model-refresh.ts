@@ -22,7 +22,7 @@ function positiveInteger(value: unknown): number | undefined {
   return typeof value === 'number' && Number.isInteger(value) && value > 0 ? value : undefined
 }
 
-function modelsFromPayload(payload: unknown): RefreshModel[] {
+export function modelsFromPayload(payload: unknown): RefreshModel[] {
   if (typeof payload !== 'object' || payload === null || !Array.isArray(Reflect.get(payload, 'data'))) {
     throw new Error('ZenMux model response does not contain a data array')
   }
@@ -37,6 +37,9 @@ function modelsFromPayload(payload: unknown): RefreshModel[] {
       throw new Error('Invalid ZenMux model entry.')
     }
     if (seen.has(id) || !outputs.includes('text')) continue
+    // The OpenAI listing also contains audio-only transcription models.
+    if (Array.isArray(entry.input_modalities) && entry.input_modalities.length > 0
+      && !entry.input_modalities.includes('text') && !entry.input_modalities.includes('image')) continue
     seen.add(id)
     const inputs = Array.isArray(entry.input_modalities) && entry.input_modalities.includes('image')
       ? ['text', 'image']
@@ -64,15 +67,32 @@ function modelsFromPayload(payload: unknown): RefreshModel[] {
   return models
 }
 
-export function partitionRefreshModels(openaiPayload: unknown, anthropicPayload: unknown): {
-  readonly anthropicModels: readonly RefreshModel[]
-  readonly openaiOnlyModels: readonly RefreshModel[]
-} {
-  const openai = modelsFromPayload(openaiPayload)
-  const anthropic = modelsFromPayload(anthropicPayload)
-  const anthropicIds = new Set(anthropic.map(model => model.id))
+// The OpenAI listing lacks wire protocol information. Use the endpoint-filtered
+// public directory only as an allowlist, never as a source of additional models.
+export const RESPONSES_CATALOG_URL = 'https://zenmux.ai/api/frontend/model/listByFilter?supported_protocol=responses'
+
+function responsesIds(payload: unknown): Set<string> {
+  if (!payload || typeof payload !== 'object' || !('data' in payload) || !Array.isArray(payload.data)) {
+    throw new Error('Invalid ZenMux Responses catalog.')
+  }
+  const ids = new Set<string>()
+  for (const entry of payload.data as unknown[]) {
+    if (!entry || typeof entry !== 'object' || !('slug' in entry) || typeof entry.slug !== 'string'
+      || !entry.slug.trim() || !('suitable_api' in entry) || typeof entry.suitable_api !== 'string') {
+      throw new Error('Invalid ZenMux Responses catalog entry.')
+    }
+    if (entry.suitable_api.split(',').some(api => api.trim() === 'responses')) ids.add(entry.slug.trim())
+  }
+  return ids
+}
+
+export function partitionRefreshModels(openaiPayload: unknown, anthropicPayload: unknown, responsesPayload: unknown) {
+  const openaiModels = modelsFromPayload(openaiPayload)
+  const anthropicModels = modelsFromPayload(anthropicPayload)
+  const supported = responsesIds(responsesPayload)
   return {
-    anthropicModels: anthropic,
-    openaiOnlyModels: openai.filter(model => !anthropicIds.has(model.id)),
+    responsesModels: openaiModels.filter(model => supported.has(model.id)),
+    anthropicModels,
+    openaiModels,
   }
 }

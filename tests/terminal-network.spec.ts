@@ -60,12 +60,12 @@ describe('ZenMux network settings', () => {
     const config: NetworkOptions = { apiDomain: 'relay.invalid:9443', proxyMode: 'manual', manualProxyUrl, useSystemCa: false }
     const transport = network(config)
     try {
-      for (const path of ['/oauth/token', '/api/v1/chat/completions', '/api/anthropic/v1/messages']) {
+      for (const path of ['/oauth/token', '/api/v1/responses', '/api/v1/chat/completions', '/api/anthropic/v1/messages']) {
         await expect(transport.fetch(fetch, 'https://zenmux.ai' + path, {
           method: 'POST', body: 'fixture', signal: AbortSignal.timeout(2000),
         })).rejects.toThrow()
       }
-      expect(calls).toEqual(Array(3).fill('relay.invalid:9443'))
+      expect(calls).toEqual(Array(4).fill('relay.invalid:9443'))
       config.proxyMode = 'direct'
       const response = await transport.fetch(fetch, manualProxyUrl)
       expect(await response.text()).toBe('direct response')

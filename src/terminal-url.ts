@@ -11,6 +11,7 @@ const TERMINAL_PATHS = new Set([
   '/oauth/revoke',
   '/api/v1/models',
   '/api/anthropic/v1/models',
+  '/api/v1/responses',
   '/api/v1/chat/completions',
   '/api/anthropic/v1/messages',
 ])

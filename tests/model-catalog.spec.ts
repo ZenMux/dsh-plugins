@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { modelsFromPayload as selectLanguageModels } from '../src/model-refresh.js'
 import {
   partitionLanguageModels,
   renderCatalog,
   replaceGeneratedCatalog,
-  selectLanguageModels,
 } from '../scripts/sync-zenmux-models.mjs'
 
 describe('ZenMux /models catalog generation', () => {
@@ -49,7 +49,7 @@ describe('ZenMux /models catalog generation', () => {
     expect(selectLanguageModels({ data: [model, { ...model, name: 'Duplicate' }] })).toMatchObject([
       { id: 'fresh/model', name: 'Fresh' },
     ])
-    expect(() => renderCatalog(selectLanguageModels({ data: [{ ...model, name: 'Bad\nname' }] }))).toThrow('single-line')
+    expect(() => renderCatalog(selectLanguageModels({ data: [{ ...model, name: 'Bad\nname' }] }))).toThrow('multiline')
   })
 
   it('keeps only text-output models and maps DSH-supported input modalities', () => {
@@ -59,21 +59,22 @@ describe('ZenMux /models catalog generation', () => {
       contextWindow: 128000,
       maxTokens: undefined,
       input: ['text', 'image'],
-      reasoning: true,
+      reasoningEfforts: { off: null, minimal: 'minimal', low: 'low', medium: 'medium', high: 'high' },
     }, {
       id: 'openai/openai-only-test',
       name: 'OpenAI Only',
       contextWindow: 64000,
       maxTokens: undefined,
       input: ['text'],
-      reasoning: false,
     }])
   })
 
-  it('prefers Anthropic for shared models and leaves only the remainder on OpenAI', () => {
-    expect(partitionLanguageModels(payload, anthropicPayload)).toEqual({
+  it('lists a model once per supported protocol and counts distinct IDs', () => {
+    const responses = { data: [{ slug: 'openai/gpt-test', suitable_api: 'chat.completions,messages,responses' }] }
+    expect(partitionLanguageModels(payload, anthropicPayload, responses)).toEqual({
+      responsesModels: [selectLanguageModels(payload)[0]],
       anthropicModels: [selectLanguageModels(payload)[0]],
-      openaiOnlyModels: [selectLanguageModels(payload)[1]],
+      openaiModels: selectLanguageModels(payload),
       totalUnique: 2,
     })
   })

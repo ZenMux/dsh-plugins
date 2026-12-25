@@ -6,7 +6,7 @@ import type { TerminalNetwork } from './terminal-url.js'
 
 export const ZENMUX_SESSION_HEADER = 'x-zenmux-session-id'
 
-const ZENMUX_PROVIDERS = new Set(['zenmux', 'zenmux-models'])
+const ZENMUX_PROVIDERS = new Set(['zenmux', 'zenmux-models', 'zenmux-responses'])
 
 interface ZenMuxStream {
   readonly sessionId?: string

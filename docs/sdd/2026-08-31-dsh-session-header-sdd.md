@@ -6,7 +6,7 @@ ZenMux usage logs can group model calls into an agent conversation only when inf
 
 ## Goals
 
-- Add `x-zenmux-session-id` to every inference request routed through `zenmux` or `zenmux-models`.
+- Add `x-zenmux-session-id` to every inference request routed through `zenmux-responses`, `zenmux` or `zenmux-models`.
 - Use the exact DSH `GenerateOptions.sessionId`.
 - Keep concurrent sessions isolated.
 - Preserve existing request headers.

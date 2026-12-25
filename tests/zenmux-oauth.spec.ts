@@ -18,6 +18,7 @@ import { CommandSessionData, registerCommandAgent } from './command-agent.js'
 import type { RefreshModel } from '../src/model-refresh.js'
 import { BROWSER_AUTO_OPEN_DISABLED_LINE } from '../src/shared.ts'
 
+const RESPONSES_DIRECTORY = 'https://zenmux.ai/api/frontend/model/listByFilter?supported_protocol=responses'
 const DAY_MS = 24 * 60 * 60 * 1000
 const ACCESS_REF = credentialRef('DSH_TEST_ZENMUX_OAUTH_ACCESS')
 const TOKENS_REF = credentialRef('DSH_TEST_ZENMUX_OAUTH_TOKENS')
@@ -145,7 +146,7 @@ function mockOAuth(
       return new Response(JSON.stringify(next), { status: 200 })
     }
     if (url.endsWith('/oauth/revoke')) return new Response('', { status: 200 })
-    if (catalog && url.endsWith('/models')) return catalog(url)
+    if (catalog && (url.endsWith('/models') || url === RESPONSES_DIRECTORY)) return catalog(url)
     throw new Error(`unexpected OAuth request ${url} ${String(init?.method)}`)
   })
   vi.stubGlobal('fetch', mocked)
@@ -153,6 +154,9 @@ function mockOAuth(
 }
 
 function modelResponse(url: string, padding = ''): Response {
+  if (url === RESPONSES_DIRECTORY) {
+    return Response.json({ data: [{ slug: 'anthropic/model', suitable_api: 'messages,responses,chat.completions' }], padding })
+  }
   const shared = { id: 'anthropic/model', display_name: 'Anthropic model', output_modalities: ['text'] }
   const data = url.includes('/anthropic/')
     ? [shared]
@@ -160,10 +164,10 @@ function modelResponse(url: string, padding = ''): Response {
   return Response.json({ data, padding })
 }
 
-/** Expose only the two model rows and the plugin's successful refresh timestamp. */
+/** Expose only the three model rows and the plugin's successful refresh timestamp. */
 function modelSettings() {
   const rows = new Map<string, { models: readonly RefreshModel[]; revision: number }>()
-  for (const ns of ['zenmux-anthropic', 'zenmux-openai']) {
+  for (const ns of ['zenmux-responses', 'zenmux-anthropic', 'zenmux-openai']) {
     rows.set(ns, { models: [{ id: ns, name: ns, input: ['text'] }], revision: 0 })
   }
   const describe = ({ redactSecrets }: { redactSecrets: boolean }) => {
@@ -226,19 +230,35 @@ describe('ZenMux plugin registration', () => {
 
     await expect(run(test, ' models refresh')).resolves.toEqual({
       kind: 'success',
-      text: 'ZenMux models refreshed: 1 Anthropic + 1 OpenAI-only.',
+      text: 'ZenMux models refreshed: 1 Responses + 1 Anthropic + 2 OpenAI Chat.',
     })
     const origin = `https://${apiDomain}`
     expect(vi.mocked(fetch).mock.calls.map(([url]) => url)).toEqual([
-      `${origin}/api/v1/models`, `${origin}/api/anthropic/v1/models`,
+      `${origin}/api/v1/models`, `${origin}/api/anthropic/v1/models`, RESPONSES_DIRECTORY,
     ])
-    expect(settings.update).toHaveBeenNthCalledWith(1, 'zenmux-anthropic', {
+    expect(settings.update).toHaveBeenNthCalledWith(1, 'zenmux-responses', {
       models: [expect.objectContaining({ id: 'anthropic/model' })],
     }, 0)
-    expect(settings.update).toHaveBeenNthCalledWith(2, 'zenmux-openai', {
-      models: [expect.objectContaining({ id: 'openai/model' })],
+    expect(settings.update).toHaveBeenNthCalledWith(2, 'zenmux-anthropic', {
+      models: [expect.objectContaining({ id: 'anthropic/model' })],
+    }, 0)
+    expect(settings.update).toHaveBeenNthCalledWith(3, 'zenmux-openai', {
+      models: [expect.objectContaining({ id: 'anthropic/model' }), expect.objectContaining({ id: 'openai/model' })],
     }, 0)
     expect(settings.update).toHaveBeenLastCalledWith('zenmux', { lastModelRefreshAt: expect.any(Number) })
+  })
+
+  it('keeps all provider rows if the public Responses directory is unavailable', async () => {
+    const settings = modelSettings()
+    mockOAuth([], METADATA, url => url === RESPONSES_DIRECTORY ? new Response('', { status: 503 }) : modelResponse(url))
+    const test = await harness(async ctx => {
+      await ctx.credentials.set(ACCESS_REF, 'manual-access')
+      ctx.provide('settings', settings)
+    })
+    const result = await run(test, ' models refresh')
+    expect(result.kind).toBe('error')
+    expect(result.text).toContain('Responses HTTP 503')
+    expect(settings.update).not.toHaveBeenCalled()
   })
 
   it('requires remote DNS resolution for an explicit SOCKS route', async () => {
@@ -291,12 +311,13 @@ describe('automatic ZenMux model refresh', () => {
     expect(catalog).not.toHaveBeenCalled()
 
     await vi.advanceTimersByTimeAsync(0)
-    expect(catalog).toHaveBeenCalledTimes(2)
-    for (const [, init] of vi.mocked(fetch).mock.calls.slice(-2)) {
-      expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer fresh-access')
+    expect(catalog).toHaveBeenCalledTimes(3)
+    for (const [url, init] of vi.mocked(fetch).mock.calls.slice(-3)) {
+      const expected = url === RESPONSES_DIRECTORY ? null : 'Bearer fresh-access'
+      expect(new Headers(init?.headers).get('Authorization')).toBe(expected)
     }
     if (status === 200) {
-      expect(settings.update).toHaveBeenCalledTimes(3)
+      expect(settings.update).toHaveBeenCalledTimes(4)
       expect(settings.update).toHaveBeenLastCalledWith('zenmux', { lastModelRefreshAt: Date.now() })
     } else {
       expect(settings.update).not.toHaveBeenCalled()
@@ -324,10 +345,11 @@ describe('automatic ZenMux model refresh', () => {
         expiresAt: Date.now() - 1,
       }))
     })
-    await vi.waitFor(() => expect(settings.update).toHaveBeenCalledTimes(3))
+    await vi.waitFor(() => expect(settings.update).toHaveBeenCalledTimes(4))
     expect(tokens.map(body => body.get('grant_type'))).toEqual(['refresh_token'])
-    for (const [, init] of vi.mocked(fetch).mock.calls.slice(-2)) {
-      expect(new Headers(init?.headers).get('Authorization')).toBe('Bearer access-after-upgrade')
+    for (const [url, init] of vi.mocked(fetch).mock.calls.slice(-3)) {
+      const expected = url === RESPONSES_DIRECTORY ? null : 'Bearer access-after-upgrade'
+      expect(new Headers(init?.headers).get('Authorization')).toBe(expected)
     }
   })
 
@@ -351,17 +373,17 @@ describe('automatic ZenMux model refresh', () => {
       expect(catalog).not.toHaveBeenCalled()
     }
     await vi.advanceTimersByTimeAsync(remaining > 0 ? 1 : 0)
-    expect(catalog).toHaveBeenCalledTimes(2)
+    expect(catalog).toHaveBeenCalledTimes(3)
     expect(settings.update).toHaveBeenLastCalledWith('zenmux', { lastModelRefreshAt: Date.now() })
     await vi.advanceTimersByTimeAsync(DAY_MS - 1)
-    expect(catalog).toHaveBeenCalledTimes(2)
+    expect(catalog).toHaveBeenCalledTimes(3)
     await vi.advanceTimersByTimeAsync(1)
-    expect(catalog).toHaveBeenCalledTimes(4)
+    expect(catalog).toHaveBeenCalledTimes(6)
     expect(settings.update).toHaveBeenLastCalledWith('zenmux', { lastModelRefreshAt: Date.now() })
 
     expect((await run(test, ' logout')).kind).toBe('success')
     await vi.advanceTimersByTimeAsync(DAY_MS)
-    expect(catalog).toHaveBeenCalledTimes(4)
+    expect(catalog).toHaveBeenCalledTimes(6)
   })
 
   it('does not poll or update a profile without an OAuth login', async () => {

@@ -2,14 +2,13 @@
 
 [中文说明](https://github.com/ZenMux/dsh-plugins/blob/main/README.zh.md) · [GitHub](https://github.com/ZenMux/dsh-plugins) · [ZenMux](https://zenmux.ai)
 
-Use ZenMux models in DeepSeek Harness (DSH) without copying an API key. Sign in through your browser, search the full model catalog, and let the plugin choose the cache-capable protocol for each model.
+Use ZenMux models in DeepSeek Harness (DSH) without copying an API key. Sign in through your browser, search the model catalog, and choose a protocol in the model selector.
 
 ## Features
 
 - Browser OAuth login with automatic token refresh.
-- 185 searchable text models in the 0.3.2 release snapshot.
-- 171 models routed through Anthropic Messages with prompt-cache controls.
-- 14 OpenAI-only models routed through Chat Completions.
+- Search by model name or ID across Responses, Anthropic Messages and OpenAI Chat Completions.
+- Shared models appear once in each supported group. Choosing a group sets the protocol for that session.
 - ZenMux inference requests carry `x-zenmux-session-id` when DSH supplies a session ID.
 - `/zenmux login`, `/zenmux status`, `/zenmux logout`, and `/zenmux models refresh` commands.
 
@@ -19,10 +18,10 @@ Check `dsh --version` or the Desktop app version before installing.
 
 | DeepSeek Harness | ZenMux plugin |
 | --- | --- |
-| 0.3.0-rc.4 and later 0.3.x releases | `@zenmux/dsh-plugins@0.3.2` |
+| 0.3.0-rc.4 and later 0.3.x releases | `@zenmux/dsh-plugins@0.3.3` |
 | 0.2.x from 0.2.0-rc.2 | `@zenmux/dsh-plugins@0.2.2` |
 
-DSH 0.3 registers two provider rows, `zenmux-anthropic` and `zenmux-openai`. If you previously customized the ZenMux entries under `llm-pi-ai.providers`, review the corresponding cards in **Settings → Models** after upgrading. The new rows take precedence over those older entries. The provider IDs and OAuth credential references stay the same.
+Version 0.3.3 adds `zenmux-responses` to the model selector. The existing provider IDs and OAuth credential references are unchanged.
 
 The examples below target DSH 0.3. The CLI requires Node.js 24.22.3 or newer in the 24.x line, or 26.13.1 and above.
 
@@ -31,13 +30,13 @@ The examples pin the verified release. Immediately after publication, pnpm’s m
 In Desktop, open **Plugins → Add plugin → Install third-party plugin** and enter:
 
 ```text
-@zenmux/dsh-plugins@0.3.2
+@zenmux/dsh-plugins@0.3.3
 ```
 
 For the Web profile, fully stop the running DSH process and install from the command line:
 
 ```sh
-dsh plugin --profile web add @zenmux/dsh-plugins@0.3.2
+dsh plugin --profile web add @zenmux/dsh-plugins@0.3.3
 dsh web
 ```
 
@@ -61,17 +60,18 @@ Choose **Use DSH settings**, **Direct**, or **Manual**. Manual mode accepts an H
 
 After signing in, open the DSH model selector and search by model name or ID.
 
-- **ZenMux · Anthropic**: cache-capable models using Anthropic Messages. Claude Fable 5 belongs here.
-- **ZenMux · OpenAI**: the remaining OpenAI-only models.
+- Choose **ZenMux · Responses** for native OpenAI Responses. This is the recommended route for GPT-6.3 Astra.
+- Choose **ZenMux · Anthropic** for Messages with prompt-cache controls.
+- Choose **ZenMux · OpenAI Chat** for Chat Completions.
 
-The first eligible Anthropic request can create a prompt cache. Later requests with the same prefix can report cache reads.
+For example, search for `astra` and select its entry under **ZenMux · Responses**. Existing sessions keep their previous protocol until you select another entry. If an older profile still shows a limited list, run `/zenmux models refresh`.
 
 ## Update
 
 Quit the running DSH process, update the plugin, then restart DSH:
 
 ```sh
-dsh plugin --profile web add @zenmux/dsh-plugins@0.3.2
+dsh plugin --profile web add @zenmux/dsh-plugins@0.3.3
 dsh web
 ```
 
@@ -89,7 +89,7 @@ To refresh immediately, run
 /zenmux models refresh
 ```
 
-The command fetches both ZenMux OpenAI and Anthropic listings and preserves OAuth credentials and other provider settings.
+The command refreshes all three groups. It checks Responses support against a public directory on `zenmux.ai` without sending OAuth credentials. The two authenticated model lists and inference follow the configured API domain.
 
 ## Troubleshooting
 
@@ -112,7 +112,7 @@ pnpm install
 pnpm test
 ```
 
-Before packaging, `prepack` runs `pnpm sync:models` against the public OpenAI and Anthropic listings. Packaging stops if either fetch fails, an entry is invalid or a model group would be empty. Run `pnpm check:models` to compare the bundled snapshot with the live catalog without modifying it.
+Before packaging, `prepack` runs `pnpm sync:models` against the OpenAI and Anthropic listings and the public Responses directory. Packaging stops if any fetch fails, an entry is invalid or a model group would be empty. Run `pnpm check:models` to compare the bundled snapshot with the live catalog without modifying it.
 
 Source and issue tracking live at [ZenMux/dsh-plugins](https://github.com/ZenMux/dsh-plugins).
 

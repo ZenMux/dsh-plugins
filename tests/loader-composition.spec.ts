@@ -20,7 +20,7 @@ afterEach(async () => {
 })
 
 describe('ZenMux real composition', () => {
-  it('partitions the generated model catalog by protocol without duplicates', async () => {
+  it('registers three provider groups with unique IDs inside each group', async () => {
     const manifestPath = fileURLToPath(new URL('../package.json', import.meta.url))
     const manifest = JSON.parse(await readFile(manifestPath, 'utf8')) as {
       name?: string
@@ -31,16 +31,20 @@ describe('ZenMux real composition', () => {
     const patch = await readFile(fileURLToPath(new URL('../cordis.patch.yml', import.meta.url)), 'utf8')
     expect(patch).toContain("name: '@zenmux/dsh-plugins'")
     expect(patch).not.toContain('id: llm-pi-ai')
-    expect(patch.match(/name: '@deepseek-ai\/dsh-llm-pi-ai\/provider'/g)).toHaveLength(2)
+    expect(patch.match(/name: '@deepseek-ai\/dsh-llm-pi-ai\/provider'/g)).toHaveLength(3)
+    expect(patch).toContain('id: zenmux-responses')
+    expect(patch).toContain('provider: zenmux-responses')
+    expect(patch).toContain('displayName: ZenMux · Responses')
+    expect(patch).toContain('api: openai-responses')
     expect(patch).toContain('id: zenmux-anthropic')
     expect(patch).toContain('id: zenmux-openai')
     expect(patch).toContain("apiKeyEnv: ZENMUX_OAUTH_ACCESS_TOKEN")
     expect(patch).toContain("'https://zenmux.ai/api/v1'")
     expect(patch).toContain('api: anthropic-messages')
     expect(patch).toContain('provider: zenmux-models')
-    expect(patch).toContain('displayName: ZenMux · OpenAI')
+    expect(patch).toContain('displayName: ZenMux · OpenAI Chat')
     expect(patch).toContain('api: openai-completions')
-    const catalogIds = (provider: 'anthropic' | 'openai') => {
+    const catalogIds = (provider: 'responses' | 'anthropic' | 'openai') => {
       const marker = `# zenmux-${provider}-model-catalog`
       const start = patch.indexOf(`${marker}:start`)
       const end = patch.indexOf(`${marker}:end`)
@@ -55,8 +59,12 @@ describe('ZenMux real composition', () => {
         return model.id
       })
     }
-    const ids = [...catalogIds('anthropic'), ...catalogIds('openai')]
-    expect(new Set(ids).size).toBe(ids.length)
+    const responses = catalogIds('responses')
+    const anthropic = catalogIds('anthropic')
+    const chat = catalogIds('openai')
+    for (const group of [responses, anthropic, chat]) expect(new Set(group).size).toBe(group.length)
+    expect(responses.every(id => chat.includes(id))).toBe(true)
+    expect(responses.some(id => anthropic.includes(id))).toBe(true)
     expect(patch).toContain('cacheRetention: short')
     expect(patch).toContain('high: 10240')
     expect(patch).not.toContain('zenmux.dev')

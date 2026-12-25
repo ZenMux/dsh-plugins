@@ -24,7 +24,7 @@ afterEach(async () => {
 })
 
 describe('ZenMux session header', () => {
-  it('routes both protocols live, including a sessionless Request, without changing other providers', async () => {
+  it('routes all three protocols live, including a sessionless Request, without changing other providers', async () => {
     const seen: Request[] = []
     vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
       seen.push(new Request(input, init))
@@ -51,7 +51,7 @@ describe('ZenMux session header', () => {
     await ctx.plugin({
       inject: ['llm'],
       apply(pluginCtx: Context) {
-        pluginCtx.llm.registerAdapter(['zenmux', 'zenmux-models', 'other'], new RequestAdapter())
+        pluginCtx.llm.registerAdapter(['zenmux', 'zenmux-models', 'zenmux-responses', 'other'], new RequestAdapter())
         const remove = installZenMuxSessionHeader(pluginCtx, network)
         pluginCtx.effect(() => remove, 'test.zenmux-routing')
       },
@@ -68,6 +68,7 @@ describe('ZenMux session header', () => {
     domain = 'zenmux.dev'
     await request('zenmux', anthropic)
     await request('zenmux-models', openai)
+    await request('zenmux-responses', 'https://zenmux.ai/api/v1/responses')
     await request('other', openai)
     await request('zenmux-models', custom)
     await fetch(openai)
@@ -77,7 +78,7 @@ describe('ZenMux session header', () => {
     await request('zenmux-models', openai)
     expect(seen.map(r => r.url)).toEqual([
       anthropic, 'https://zenmux.dev/api/anthropic/v1/messages?beta=true',
-      'https://zenmux.dev/api/v1/chat/completions', openai, custom, openai,
+      'https://zenmux.dev/api/v1/chat/completions', 'https://zenmux.dev/api/v1/responses', openai, custom, openai,
       'https://relay.example.org:8443/api/v1/chat/completions', openai,
     ])
     expect(seen[1]?.method).toBe('POST')
@@ -87,7 +88,7 @@ describe('ZenMux session header', () => {
     expect(seen[1]?.redirect).toBe('error')
   })
 
-  it('adds the current DSH session id only to ZenMux provider requests', async () => {
+  it.each(['zenmux', 'zenmux-models', 'zenmux-responses'])('adds the DSH session id to %s only', async provider => {
     const seen: Headers[] = []
     vi.stubGlobal('fetch', vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
       seen.push(new Headers(init?.headers))
@@ -99,14 +100,14 @@ describe('ZenMux session header', () => {
     await ctx.plugin({
       inject: ['llm'],
       apply(pluginCtx: Context) {
-        pluginCtx.llm.registerAdapter(['zenmux', 'other'], new FetchingAdapter())
+        pluginCtx.llm.registerAdapter([provider, 'other'], new FetchingAdapter())
         const uninstall = installZenMuxSessionHeader(pluginCtx)
         pluginCtx.effect(() => uninstall, 'test.zenmux-session-header')
       },
     })
 
     for await (const _chunk of ctx.llm.stream({
-      provider: 'zenmux',
+      provider,
       model: 'model',
       messages: [],
       sessionId: SessionId('session-123'),
