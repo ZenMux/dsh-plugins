@@ -1,0 +1,108 @@
+src/model-refresh.ts
+  s_583f0744b11921::t_5fe7ed5bc80f92 25,40-42,70-92,94-96
+tests/model-catalog.spec.ts
+  s_583f0744b11921::t_f609330d4595fe 2,52,62,72-75,77
+docs/sdd/2026-08-27-dsh-zenmux-runtime-model-refresh-sdd.md
+  s_583f0744b11921::t_0df1ac9062c988 5,9-13,17,21
+tests/session-header.spec.ts
+  s_583f0744b11921::t_f609330d4595fe 27,54,71,81,91,103,110
+scripts/sync-zenmux-models.mjs
+  s_583f0744b11921::t_b59cb4b05df03e 6,8-9,25-28,40,67-68,77-78,89-91,125,128,130,133,136-137,139,141-146,153,162,171
+src/catalog-sync.ts
+  s_583f0744b11921::t_d2cf2f57adab93 35-47,107-114
+  s_583f0744b11921::t_3c2b91abd8d5f1 48,51-56,59-64,66-77,79,81-82,84-85,163,174
+lib/catalog-sync.js
+  s_583f0744b11921::t_b59cb4b05df03e 32,35-40,43-49,52-64,67,70-72,74,155,167
+  s_583f0744b11921::t_d2cf2f57adab93 20-31,95-104
+lib/terminal-url.js
+  s_583f0744b11921::t_b59cb4b05df03e 10
+tests/terminal-network.spec.ts
+  s_583f0744b11921::t_f609330d4595fe 63,68
+tests/loader-composition.spec.ts
+  s_583f0744b11921::t_f609330d4595fe 23,34-38,45,47,62-67
+package.json
+  s_583f0744b11921::t_aebcbf3749f06b 4
+cordis.patch.yml
+  s_583f0744b11921::t_5fe7ed5bc80f92 7-22,1832
+  s_583f0744b11921::t_b59cb4b05df03e 23-1831,1836-3823,3825-3826,3828-3831,3833-3845,5287-5291,5515-5519,5719-5721,5724,5731-5733,5742-5743,5747,5754-5755,5766-5768,5777-5779,5789-5791,5801-5803,5806-5809,5812-5815,5818-5821,5830-5832,5841-5843,5853-5855,5859-5864
+README.zh.md
+  s_583f0744b11921::t_4254abc2de9cc8 5,10-11,63-65,67,92,115
+  s_583f0744b11921::t_aebcbf3749f06b 21,24,33,39,74
+docs/sdd/2026-08-17-dsh-model-catalog-search-sdd.md
+  s_583f0744b11921::t_0df1ac9062c988 1,3,5,7,9,11-15,17,19,21-25,27,29,31,33
+tests/model-refresh.spec.ts
+  s_583f0744b11921::t_f609330d4595fe 9,13-21,27-28,33-39,41,44
+lib/index.js
+  s_583f0744b11921::t_b59cb4b05df03e 17,373,376-377,379-380,382
+docs/sdd/2026-08-31-dsh-session-header-sdd.md
+  s_583f0744b11921::t_0df1ac9062c988 9
+lib/session-header.js
+  s_583f0744b11921::t_b59cb4b05df03e 3
+lib/model-refresh.js
+  s_583f0744b11921::t_b59cb4b05df03e 4,21-24,54-75,77-79
+src/index.ts
+  s_583f0744b11921::t_5fe7ed5bc80f92 22,489,500-501,503-504,509
+tests/catalog-sync.spec.ts
+  s_583f0744b11921::t_015a8b1a53e74b 5,7,9,11,14-33,35-39,42,44-45,47,53,55,58-60,62-64,68,72-90,92-93,96-107,111,114-117,181
+  s_583f0744b11921::t_d2cf2f57adab93 137-154
+lib/model-refresh.d.ts
+  s_583f0744b11921::t_b59cb4b05df03e 9-14
+src/terminal-url.ts
+  s_583f0744b11921::t_5fe7ed5bc80f92 14
+src/session-header.ts
+  s_583f0744b11921::t_5fe7ed5bc80f92 9
+tests/zenmux-oauth.spec.ts
+  s_583f0744b11921::t_86c1e744bb03af 21,149,157-159,167,170,233,237,239-242,245-246,251-263,314-317,320,348,350-352,376,379,381,386
+README.md
+  s_583f0744b11921::t_aebcbf3749f06b 21,24,33,39,74
+  s_583f0744b11921::t_4254abc2de9cc8 5,10-11,63-65,67,92,115
+docs/sdd/2026-08-14-dsh-web-oauth-flow-sdd.md
+  s_583f0744b11921::t_0df1ac9062c988 13,62,72
+lib/catalog-sync.d.ts.map
+  s_583f0744b11921::t_fb4877bf05564e 1
+lib/catalog-sync.js.map
+  s_583f0744b11921::t_65f53b2e51b9b0 1
+lib/index.d.ts.map
+  s_583f0744b11921::t_e9c261e9a79276 1
+lib/index.js.map
+  s_583f0744b11921::t_9e572931a4ad5d 1
+lib/model-refresh.d.ts.map
+  s_583f0744b11921::t_ce992c418ec263 1
+lib/model-refresh.js.map
+  s_583f0744b11921::t_17705728eddece 1
+lib/session-header.js.map
+  s_583f0744b11921::t_f7b3dccfcd08c8 1
+lib/terminal-url.d.ts.map
+  s_583f0744b11921::t_4ecf29a5fc91b0 1
+lib/terminal-url.js.map
+  s_583f0744b11921::t_ccc8cdd0a3b4ce 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.8.2",
+  "base_commit_sha": "003a7c618765d906a1b27d6185adab3bdcc04842",
+  "prompts": {},
+  "sessions": {
+    "s_583f0744b11921": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2aaef-2cc5-7370-9bfd-0b6751fcd737",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "ilimei <hugehardzhang@gmail.com>"
+    }
+  },
+  "trace_turns": {
+    "t_015a8b1a53e74b": 6,
+    "t_0df1ac9062c988": 7,
+    "t_3c2b91abd8d5f1": 6,
+    "t_3e9df06e18a322": 7,
+    "t_4254abc2de9cc8": 7,
+    "t_5fe7ed5bc80f92": 7,
+    "t_86c1e744bb03af": 7,
+    "t_aebcbf3749f06b": 10,
+    "t_b59cb4b05df03e": 7,
+    "t_d2cf2f57adab93": 7,
+    "t_f609330d4595fe": 7
+  }
+}
